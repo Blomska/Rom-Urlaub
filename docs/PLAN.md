@@ -51,8 +51,9 @@ Eine Web-App, die Mama vor und während des Rom-Wochenendes (3 Tage) begleitet: 
 1. **Mo 1.2. Ankommen:** Flug → Leonardo Express → Hotel → Weinbar Trimani um die Ecke
 2. **Di 2.2. Vatikan & Altstadt:** Petersdom (Kuppel) → Vatikanische Museen → Pizzarium → Engelsbrücke → Via dei Coronari → Piazza Navona → Espresso bei Sant'Eustachio → Pantheon → Trevi → Sonnenuntergang auf dem Pincio → Trattoria Monti
 3. **Mi 3.2. Antikes Rom, Markt & Trastevere:** Santa Maria Maggiore → Espresso in Monti → Kolosseum → Forum & Palatin → Kapitol → Mund der Wahrheit → Aventin → Markt von Testaccio → Trastevere → Sonnenuntergang am Gianicolo → Aperitivo → Da Enzo al 29
+4. **Do 4.2. Abreise:** Frühstück → Piazza della Repubblica & Santa Maria degli Angeli → letzter Espresso → Check-out → Leonardo Express → 13:25 Abflug FCO, 15:40 Dortmund
 
-Der Vatikan liegt mit Absicht auf Dienstag: Mittwochvormittags ist oft Papst-Audienz, dann ist der Petersdom geschlossen. Der Rückflug fehlt noch; bleiben die beiden bis Donnerstag, kommt ein Tag 4 dazu.
+Der Vatikan liegt mit Absicht auf Dienstag: Mittwochvormittags ist oft Papst-Audienz, dann ist der Petersdom geschlossen. 
 
 ## Vor der Reise erledigen (Checkliste)
 
@@ -83,7 +84,7 @@ Der Vatikan liegt mit Absicht auf Dienstag: Mittwochvormittags ist oft Papst-Aud
 
 ## Offene Fragen an Kai
 
-1. ✅ Beantwortet (siehe oben). Offen: Rückflug (Datum, Uhrzeit)?
+1. ✅ Beantwortet: Rückflug Do 04.02., 13:25 FCO → 15:40 DTM.
 2. ✅ Beantwortet: nur Mama und Papa.
 3. Hat Mama Lieblingsessen oder Dinge, die sie nicht mag/verträgt?
 4. ✅ Beantwortet: beide gut zu Fuß.

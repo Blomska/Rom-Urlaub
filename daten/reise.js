@@ -22,7 +22,7 @@
 
 export const REISE = {
   titel: 'Rom',
-  untertitel: 'Euer Wochenende in der Ewigen Stadt',
+  untertitel: 'Eure Tage in der Ewigen Stadt',
   // Begrüßung oben: "Ciao, Martina & Jürgen!" – die App spricht beide an
   anrede: 'Martina & Jürgen',
   // Kleine Widmung auf der Startseite (leer lassen = keine)
@@ -33,7 +33,7 @@ export const REISE = {
 
   // Reisedaten im Format 'JJJJ-MM-TT'
   start: '2027-02-01',
-  ende: '2027-02-03',   // Rückflug noch offen – vorläufig 3 Tage
+  ende: '2027-02-04',
 
   hotel: {
     name: 'Best Western Hotel Artdeco',
@@ -46,7 +46,7 @@ export const REISE = {
 
   anreise: {
     hin: 'Mo 01.02. · 16:15 Dortmund (DTM) → 18:25 Rom Fiumicino (FCO)',
-    zurueck: '',    // z. B. 'Mi 03.02. · 19:00 FCO → DTM'
+    zurueck: 'Do 04.02. · 13:25 Rom Fiumicino (FCO) → 15:40 Dortmund (DTM)',
     auto: 'Das Auto steht am Flughafen Dortmund. Parkticket gut aufheben!',
     flughafenTransfer: 'Vom Flughafen: Leonardo Express bis Roma Termini (ca. 32 Min., ca. 14 €, Fahrkarte am Automaten oder Schalter), dann 5–7 Min. zu Fuß zum Hotel. Alternativ Taxi zum Festpreis (ca. 55 €, vorher fragen „Tariffa fissa?“).'
   },
@@ -174,6 +174,13 @@ export const ORTE = [
     text: 'Erst Kaisergrab, dann Festung der Päpste. Die Engelsbrücke mit Berninis Engeln ist ein Traum.',
     tipp: 'Zum Sonnenuntergang auf die Engelsbrücke: Blick auf den Tiber und die Peterskuppel.',
     preis: 'Brücke kostenlos, Burg ca. 15 €'
+  },
+  {
+    id: 'repubblica', kat: 'sehenswert', name: 'Piazza della Repubblica',
+    lat: 41.9028, lng: 12.4964,
+    text: 'Großer runder Platz mit dem Najadenbrunnen. Daneben die Kirche Santa Maria degli Angeli, von Michelangelo in die Ruinen der Diokletiansthermen gebaut.',
+    tipp: 'In der Kirche: die riesige Sonnenuhr-Linie im Boden suchen!',
+    preis: 'kostenlos'
   },
   {
     id: 'smaggiore', kat: 'sehenswert', name: 'Santa Maria Maggiore',
@@ -436,6 +443,18 @@ export const TAGE = [
       { zeit: '18:30', titel: 'Aperitivo', ort: 'freni', art: 'pause', text: 'Ein Spritz mit Häppchen, wie die Römer.' },
       { zeit: '19:45', titel: 'Abendessen', ort: 'daenzo', art: 'essen', text: 'Römische Küche: Cacio e Pepe oder Carbonara. Keine Reservierung, evtl. kurz anstehen.' },
       { zeit: '21:30', titel: 'Zurück zum Hotel', art: 'weg', text: 'Bus H fährt von der Viale di Trastevere direkt bis Termini (ca. 25 Min.), oder Taxi.' }
+    ]
+  },
+  {
+    titel: 'Arrivederci, Roma!',
+    motto: 'Ein letzter Spaziergang, ein letzter Espresso, und ab nach Hause.',
+    punkte: [
+      { zeit: '07:30', titel: 'Frühstück & Koffer packen', art: 'pause', text: 'Koffer schon mal fertig machen. Ladekabel nicht vergessen!' },
+      { zeit: '08:15', titel: 'Abschiedsrunde: Piazza della Repubblica', ort: 'repubblica', text: 'Der Najadenbrunnen und die Kirche Santa Maria degli Angeli, die Michelangelo in alte römische Thermen gebaut hat. Nur 10 Minuten vom Hotel.' },
+      { zeit: '09:00', titel: 'Der letzte Espresso', art: 'pause', text: 'In einer Bar in der Nähe, am Tresen, wie echte Römer. ☕' },
+      { zeit: '09:45', titel: 'Check-out', ort: 'hotel', text: 'Zimmerschlüssel abgeben, Kurtaxe bezahlen (falls noch offen).' },
+      { zeit: '10:15', titel: 'Leonardo Express zum Flughafen', art: 'weg', text: 'Ab Roma Termini (meist Gleis 23/24), ca. 32 Min. Ticket am Automaten. Spätestens um 11:15 Uhr am Flughafen sein.' },
+      { zeit: '13:25', titel: 'Abflug nach Dortmund', art: 'weg', text: 'Ankunft 15:40 Uhr. Dann Auto holen (Parkticket!) und ab nach Hause. Bentornati! 💛' }
     ]
   }
 ];

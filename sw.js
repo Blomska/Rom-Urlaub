@@ -13,7 +13,7 @@
  * ------------------------------------------------------------------
  */
 
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const APP_CACHE = `rom-app-${CACHE_VERSION}`;
 const CDN_CACHE = 'rom-cdn-v1';
 const KACHEL_CACHE = 'rom-kacheln-v1';
