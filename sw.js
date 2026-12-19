@@ -13,7 +13,7 @@
  * ------------------------------------------------------------------
  */
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v5';
 const APP_CACHE = `rom-app-${CACHE_VERSION}`;
 const CDN_CACHE = 'rom-cdn-v1';
 const KACHEL_CACHE = 'rom-kacheln-v1';
@@ -24,6 +24,7 @@ const APP_SHELL = [
   './index.html',
   './style.css',
   './app.js',
+  './fotos.js',
   './daten/reise.js',
   './manifest.json',
   './icons/icon.svg',

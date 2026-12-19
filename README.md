@@ -11,11 +11,13 @@ Ohne Login, ohne Werbung, mit großer Schrift und installierbar als App auf dem 
 | 🗓️ **Plan** | Ein Reiter pro Tag mit Zeitleiste. Jeder Punkt hat einen Tipp, einen „Abhaken“-Knopf, Karte und Navigation (Google Maps, zu Fuß). Zwischen den Punkten steht die geschätzte Gehzeit. |
 | 🗺️ **Karte** | Alle Orte auf einer OpenStreetMap-Karte, farbig nach Art, mit Filter. „Wo bin ich?“ zeigt den eigenen Standort. Pro Tag gibt es eine Ansicht mit nummerierter Route. |
 | 🍝 **Orte** | Sehenswürdigkeiten, Restaurants, Cafés & Eis, Aussichten/Geheimtipps. Mit Preisen, Mama-Tipps, ❤️ Merken, „Was ist in meiner Nähe?“ und Links zu Google-Maps-Bewertungen und Tickets. |
-| 🧳 **Koffer** | Packliste zum Abhaken, eigene Sachen ergänzen, Fehlendes per WhatsApp teilen. |
+| 📝 **Listen** | To-dos vor der Reise und Packliste zum Abhaken, eigene Sachen ergänzen, Offenes per WhatsApp teilen. |
+| ☕ **Espresso-Pass** | Die besten Kaffeebars Roms zum Abhaken (auf „Heute“ und unter Orte → Café). |
 | 🗣️ **Italienisch** | Wichtige Sätze mit Aussprache-Hilfe, 🔊 liest sie auf Italienisch vor. |
 | 🆘 **Hilfe** | Taxi-Karte mit Hoteladresse groß auf Italienisch, „Ich habe mich verlaufen“-Knopf, Notrufnummern zum Antippen. |
 | 💡 **Gut zu wissen** | Trinkbrunnen, Kleiderordnung in Kirchen, Coperto, Taschendiebe … |
-| 📔 **Tagebuch** | Notizen und Sterne pro Tag, zum Teilen. |
+| 📔 **Tagebuch** | Notizen, Sterne und Fotos pro Tag (Fotos bleiben auf dem Handy), zum Teilen. |
+| 🎂 **Geburtstag** | Überraschung auf „Heute“ am Geburtstag (`REISE.geburtstag`). |
 | 🪙 **Münze werfen** | Kleiner Spaß: virtuelle Münze in den Trevi-Brunnen. |
 | ⚙️ **Einstellungen** | Schriftgröße Normal / Groß / Sehr groß, Anleitung „App auf den Startbildschirm“. |
 
@@ -39,6 +41,7 @@ Nach Änderungen an App-Dateien `CACHE_VERSION` in `sw.js` hochzählen, damit Ha
 | `index.html` | Seitengerüst, Menüleiste unten |
 | `style.css` | Design (Terrakotta/Ocker, Schrift Atkinson Hyperlegible + Fraunces) |
 | `app.js` | App-Logik: Seiten, Karte, Speicher, Wetter |
+| `fotos.js` | Fotos fürs Tagebuch (IndexedDB) |
 | `daten/reise.js` | **Alle Inhalte der Reise** |
 | `sw.js`, `manifest.json`, `icons/` | PWA: Offline & Startbildschirm |
 | `scripts/pruefen.mjs` | Prüft vor dem Veröffentlichen Dateien, Code und Reisedaten |

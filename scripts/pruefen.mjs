@@ -28,7 +28,7 @@ const shell = [...(sw.match(/APP_SHELL\s*=\s*\[([\s\S]*?)\]/)?.[1] || '').matchA
 for (const f of shell) if (!(await da(f))) fehler.push(`sw.js: ${f} fehlt`);
 
 // 2. Syntax
-for (const f of ['app.js', 'sw.js', 'daten/reise.js']) {
+for (const f of ['app.js', 'fotos.js', 'sw.js', 'daten/reise.js']) {
   try { execFileSync(process.execPath, ['--check', join(SITE, f)], { stdio: 'pipe' }); }
   catch (e) { fehler.push(`${f}: ${String(e.stderr).split('\n').slice(0, 5).join(' ')}`); }
 }
@@ -44,7 +44,7 @@ try {
     if (!(o.lat > 41.6 && o.lat < 42.2 && o.lng > 12.2 && o.lng < 12.8)) fehler.push(`Ort ${o.id}: Koordinaten liegen nicht in Rom`);
   }
   d.TAGE.forEach((t, i) => t.punkte.forEach((p) => {
-    if (p.ort && !ids.has(p.ort)) fehler.push(`Tag ${i + 1} "${p.titel}": Ort "${p.ort}" gibt es nicht`);
+    if (p.ort && p.ort !== 'hotel' && !ids.has(p.ort)) fehler.push(`Tag ${i + 1} "${p.titel}": Ort "${p.ort}" gibt es nicht`);
   }));
   for (const k of ['start', 'ende']) {
     if (d.REISE[k] && !/^\d{4}-\d{2}-\d{2}$/.test(d.REISE[k])) fehler.push(`REISE.${k} muss wie 2027-04-16 aussehen`);
@@ -54,7 +54,7 @@ try {
 // 4. IDs
 const html = await readFile(join(SITE, 'index.html'), 'utf8');
 const app = await readFile(join(SITE, 'app.js'), 'utf8');
-const statischeIds = ['inhalt', 'meldung', 'kopf-gruss', 'kopf-titel', 'kopf-unter', 'karte-seite', 'karte', 'karte-filter', 'karte-alle', 'karte-ich', 'karte-hinweis'];
+const statischeIds = ['inhalt', 'meldung', 'kopf-gruss', 'kopf-titel', 'kopf-unter', 'karte-seite', 'karte', 'karte-filter', 'karte-alle', 'karte-ich', 'karte-hinweis', 'karte-zurueck'];
 for (const id of statischeIds) {
   if (!html.includes(`id="${id}"`)) fehler.push(`index.html: id="${id}" fehlt`);
   if (!app.includes(id)) fehler.push(`app.js benutzt ${id} nicht mehr – Liste in pruefen.mjs anpassen`);

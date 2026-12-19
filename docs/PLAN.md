@@ -1,6 +1,6 @@
 # Plan: Rom-Reise-App für Mama
 
-Stand: 19. Dezember 2026 · Phase 1 (technische Basis) ist fertig.
+Stand: 19. Dezember 2026 · Phase 1 (technische Basis) und Phase 2 (Mamas Antworten eingearbeitet) sind fertig.
 
 ## Ziel
 
@@ -30,13 +30,29 @@ Eine Web-App, die Mama vor und während des Rom-Wochenendes (3 Tage) begleitet: 
 - **Extras:** Italienisch mit Vorlesen, Taxi-Karte & Notfall, Gut zu wissen, Tagebuch mit Sternen, Münze in den Trevi-Brunnen, Schriftgröße.
 - **Technik:** PWA (Startbildschirm + offline), automatische Prüfung vor dem Veröffentlichen, GitHub-Pages-Workflow.
 
+## Mamas Antworten (19.12.2026) und was daraus wurde
+
+| Antwort | Umsetzung |
+|---|---|
+| Mo 01.02.2027, 16:15 DTM → 18:25 FCO, Auto am Flughafen Dortmund | Reisedaten, Countdown, Tag 1 als Ankunftsabend, Autoschlüssel/Parkticket auf der Packliste |
+| Hotel: Best Western Artdeco (Via Palestro 19, nahe Termini) | Hotel, Taxi-Karte, „Weg zum Hotel“, Metro/Bus ab Termini im Plan |
+| Anlass: Martinas Geburtstag | Geburtstags-Überraschung auf „Heute“ (Datum fehlt noch) |
+| Wunsch: guter Espresso in schönem Café | **Espresso-Pass**: 4 Kaffeebars zum Abhaken, Espresso-Stopps im Plan |
+| Lieber Gassen, Cafés, Aussichten, Parks, Märkte | Pincio und Gianicolo zum Sonnenuntergang, Via dei Coronari, Monti, Markt von Testaccio |
+| Vatikan-Museum ja, Führung oder selbst | Vatikan am Di; Hinweis „gern mit Führung“ |
+| 7–22 Uhr, italienisch, urig, ca. 50 € zu zweit, Aperitivo ja | Trattorien im Plan, neue Kategorie „Aperitivo“ (Freni e Frizioni, Terrazza dei Papi, Trimani) |
+| Android, Google Maps, WhatsApp, mobile Daten, Taxi/Bus okay | Navigation über Google Maps, Metro/Bus-Tipps im Plan |
+| Papa braucht die App nicht | keine Synchronisierung nötig |
+| Fotos im Tagebuch: gute Idee | **Fotos pro Tag** im Tagebuch (auf dem Handy gespeichert) |
+| Mag keine Unübersichtlichkeit und kein ungeplantes Zurückspringen, liebt Listen zum Abhaken | „← Zurück“-Knöpfe, Scroll-Position bleibt erhalten, Orte nach Gruppen sortiert, neue **To-do-Liste vor der Reise** im Bereich „Listen“ |
+
 ## Entwurf Tagesplan
 
-1. **Ankommen & Altstadt:** Pizza bei Antico Forno Roscioli → Campo de' Fiori → Piazza Navona → Pantheon → Eis bei Giolitti → Trevi-Brunnen → Spanische Treppe → Abendessen Da Francesco
-2. **Vatikan & Trastevere:** Petersdom früh → Vatikanische Museen → Pizzarium → Engelsbrücke → Eis in der Via dei Coronari → Pause im Hotel → Trastevere, Da Enzo al 29
-3. **Das antike Rom & Abschied:** Kolosseum → Forum Romanum & Palatin → Kapitol-Terrasse → Mund der Wahrheit → Orangengarten & Schlüsselloch → Mittagessen Da Felice → Heimreise
+1. **Mo 1.2. Ankommen:** Flug → Leonardo Express → Hotel → Weinbar Trimani um die Ecke
+2. **Di 2.2. Vatikan & Altstadt:** Petersdom (Kuppel) → Vatikanische Museen → Pizzarium → Engelsbrücke → Via dei Coronari → Piazza Navona → Espresso bei Sant'Eustachio → Pantheon → Trevi → Sonnenuntergang auf dem Pincio → Trattoria Monti
+3. **Mi 3.2. Antikes Rom, Markt & Trastevere:** Santa Maria Maggiore → Espresso in Monti → Kolosseum → Forum & Palatin → Kapitol → Mund der Wahrheit → Aventin → Markt von Testaccio → Trastevere → Sonnenuntergang am Gianicolo → Aperitivo → Da Enzo al 29
 
-Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags meist geschlossen. Da beide gut zu Fuß sind, gibt es Spaziergänge (z. B. hinauf zum Gianicolo); Roscioli, Armando, Sant'Eustachio u. a. stehen als Alternativen unter „Orte“.
+Der Vatikan liegt mit Absicht auf Dienstag: Mittwochvormittags ist oft Papst-Audienz, dann ist der Petersdom geschlossen. Der Rückflug fehlt noch; bleiben die beiden bis Donnerstag, kommt ein Tag 4 dazu.
 
 ## Vor der Reise erledigen (Checkliste)
 
@@ -67,9 +83,9 @@ Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags 
 
 ## Offene Fragen an Kai
 
-1. Wann genau und von welchem Flughafen? Mit Hotel schon gebucht?
+1. ✅ Beantwortet (siehe oben). Offen: Rückflug (Datum, Uhrzeit)?
 2. ✅ Beantwortet: nur Mama und Papa.
 3. Hat Mama Lieblingsessen oder Dinge, die sie nicht mag/verträgt?
 4. ✅ Beantwortet: beide gut zu Fuß.
-5. Soll die App für alle Mitreisenden synchron sein (Firebase) oder reicht Mamas Handy?
+5. ✅ Mamas Handy reicht.
 6. Gibt es Dinge, die Mama unbedingt sehen will (z. B. Papst-Audienz am Mittwoch, Oper, bestimmte Kirche)?

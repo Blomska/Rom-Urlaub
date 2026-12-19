@@ -32,7 +32,7 @@ jobs:
       - name: Webseite zusammenstellen
         run: |
           mkdir -p _site
-          cp -r index.html style.css app.js sw.js manifest.json .nojekyll icons daten _site/
+          cp -r index.html style.css app.js fotos.js sw.js manifest.json .nojekyll icons daten _site/
           # Sicherheitsnetz: Ist etwas kaputt, bricht es hier ab und die alte Version bleibt online.
           node scripts/pruefen.mjs _site
 

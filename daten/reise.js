@@ -28,33 +28,34 @@ export const REISE = {
   // Kleine Widmung auf der Startseite (leer lassen = keine)
   widmung: 'Ein Geschenk von Papa für Mama 💛',
 
-  // Reisedaten im Format 'JJJJ-MM-TT'. Solange null: App zeigt "Tag 1, 2, 3" ohne Datum.
-  start: null,          // z. B. '2027-04-16'
-  ende: null,           // z. B. '2027-04-18'
+  // Geburtstag während/um die Reise: an diesem Tag gibt es eine Überraschung auf "Heute".
+  geburtstag: { name: 'Martina', datum: null },   // datum z. B. '2027-02-02'
 
-  // Unterkunft – solange name leer ist, zeigt die App einen Hinweis.
+  // Reisedaten im Format 'JJJJ-MM-TT'
+  start: '2027-02-01',
+  ende: '2027-02-03',   // Rückflug noch offen – vorläufig 3 Tage
+
   hotel: {
-    name: '',                       // z. B. 'Hotel Santa Maria'
-    adresse: '',                    // z. B. 'Vicolo del Piede 2, 00153 Roma'
-    telefon: '',                    // z. B. '+39 06 5894626'
-    lat: null, lng: null,           // Koordinaten fürs "Zurück zum Hotel"
-    checkin: '', checkout: '',      // z. B. 'ab 14 Uhr', 'bis 11 Uhr'
-    notiz: ''
+    name: 'Best Western Hotel Artdeco',
+    adresse: 'Via Palestro 19, 00185 Roma',
+    telefon: '+39 06 4457588',
+    lat: 41.9049, lng: 12.5010,
+    checkin: 'ab 14 Uhr', checkout: 'bis 11 Uhr',
+    notiz: 'Ca. 5–7 Minuten zu Fuß vom Bahnhof Roma Termini (Metro A und B, Leonardo Express, Bus H).'
   },
 
-  // Anreise (alles optional, wird auf "Heute" angezeigt)
   anreise: {
-    hin: '',        // z. B. 'Fr 16.04. · 07:10 DUS → FCO · LH 1234'
-    zurueck: '',    // z. B. 'So 18.04. · 19:30 FCO → DUS'
-    flughafenTransfer: 'Vom Flughafen Fiumicino: Leonardo Express bis Roma Termini (ca. 32 Min.) oder Taxi zum Festpreis in die Altstadt (ca. 55–60 €, vorher fragen). Stand: bitte vor der Reise prüfen.'
+    hin: 'Mo 01.02. · 16:15 Dortmund (DTM) → 18:25 Rom Fiumicino (FCO)',
+    zurueck: '',    // z. B. 'Mi 03.02. · 19:00 FCO → DTM'
+    auto: 'Das Auto steht am Flughafen Dortmund. Parkticket gut aufheben!',
+    flughafenTransfer: 'Vom Flughafen: Leonardo Express bis Roma Termini (ca. 32 Min., ca. 14 €, Fahrkarte am Automaten oder Schalter), dann 5–7 Min. zu Fuß zum Hotel. Alternativ Taxi zum Festpreis (ca. 55 €, vorher fragen „Tariffa fissa?“).'
   },
 
-  // Wer ist mit dabei / wen anrufen? (tel im internationalen Format)
+  // Wen im Notfall anrufen? (tel im internationalen Format)
   kontakte: [
     // { name: 'Kai', tel: '+49 170 0000000' },
   ],
 
-  // Für das Wetter auf der Startseite
   wetterOrt: { lat: 41.8986, lng: 12.4769 },
   zeitzone: 'Europe/Rome'
 };
@@ -65,7 +66,9 @@ export const REISE = {
 export const KATEGORIEN = {
   sehenswert: { name: 'Sehenswert', emoji: '🏛️', farbe: '#B5482F' },
   essen:      { name: 'Essen',      emoji: '🍝', farbe: '#4E6B3A' },
-  cafe:       { name: 'Café & Eis', emoji: '🍨', farbe: '#C98A1B' },
+  cafe:       { name: 'Café & Eis', emoji: '☕', farbe: '#C98A1B' },
+  bar:        { name: 'Aperitivo',  emoji: '🍷', farbe: '#7A2E4A' },
+  markt:      { name: 'Märkte',     emoji: '🧺', farbe: '#A0662B' },
   aussicht:   { name: 'Aussicht & Geheimtipp', emoji: '🌅', farbe: '#2F6690' },
   hotel:      { name: 'Hotel',      emoji: '🏨', farbe: '#6B4E8A' }
 };
@@ -142,7 +145,7 @@ export const ORTE = [
     preis: 'kostenlos'
   },
   {
-    id: 'campo', kat: 'sehenswert', name: "Campo de' Fiori",
+    id: 'campo', kat: 'markt', name: "Campo de' Fiori",
     lat: 41.8956, lng: 12.4722,
     text: 'Bunter Markt am Vormittag (Mo–Sa), abends ein lebendiger Treffpunkt.',
     tipp: 'Morgens über den Markt schlendern und Obst oder Gewürze als Mitbringsel kaufen.',
@@ -152,7 +155,7 @@ export const ORTE = [
     id: 'petersdom', kat: 'sehenswert', name: 'Petersdom & Petersplatz',
     lat: 41.9022, lng: 12.4539,
     text: 'Die größte Kirche der Christenheit, mit Michelangelos Pietà und der riesigen Kuppel.',
-    tipp: 'Schultern und Knie müssen bedeckt sein, sonst kein Einlass. Früh kommen (vor 8:30), dann ist die Schlange kurz. Kuppel-Aufstieg mit Aufzug ein Stück weit möglich.',
+    tipp: 'Schultern und Knie müssen bedeckt sein, sonst kein Einlass. Früh kommen, dann ist die Schlange kurz. Die Kuppel (551 Stufen, ein Teil per Aufzug) lohnt sich für gute Fußgänger! Mittwochvormittags ist oft Papst-Audienz, dann ist der Dom zu – deshalb steht er am Dienstag im Plan.',
     preis: 'Eintritt frei, Kuppel extra', dauer: '1–2 Std.',
     link: 'https://www.basilicasanpietro.va/'
   },
@@ -170,6 +173,20 @@ export const ORTE = [
     text: 'Erst Kaisergrab, dann Festung der Päpste. Die Engelsbrücke mit Berninis Engeln ist ein Traum.',
     tipp: 'Zum Sonnenuntergang auf die Engelsbrücke: Blick auf den Tiber und die Peterskuppel.',
     preis: 'Brücke kostenlos, Burg ca. 15 €'
+  },
+  {
+    id: 'smaggiore', kat: 'sehenswert', name: 'Santa Maria Maggiore',
+    lat: 41.8976, lng: 12.4985,
+    text: 'Eine der vier Papstbasiliken mit funkelnden Goldmosaiken, nur 10 Minuten vom Hotel.',
+    tipp: 'Öffnet schon um 7 Uhr: perfekt auf dem Weg am Morgen. Schultern und Knie bedeckt.',
+    preis: 'kostenlos'
+  },
+  {
+    id: 'monti', kat: 'sehenswert', name: 'Viertel Monti',
+    lat: 41.8952, lng: 12.4917,
+    text: 'Das älteste Wohnviertel Roms gleich neben dem Kolosseum: Kopfsteinpflaster, kleine Läden und Cafés rund um den Brunnen der Piazza della Madonna dei Monti.',
+    tipp: 'Schön für einen Espresso zwischendurch.',
+    preis: 'kostenlos'
   },
   {
     id: 'trastevere', kat: 'sehenswert', name: 'Trastevere',
@@ -279,6 +296,42 @@ export const ORTE = [
     preis: '€€'
   },
 
+  {
+    id: 'trimani', kat: 'bar', name: 'Trimani Il Wine Bar',
+    lat: 41.9058, lng: 12.4987,
+    text: 'Weinbar der ältesten Weinhandlung Roms, nur wenige Minuten vom Hotel. Gute Weine im Glas und warme Gerichte.',
+    tipp: 'Perfekt für den Ankunftsabend: kurzer Weg, kein Stress.',
+    preis: '€€'
+  },
+  {
+    id: 'trattoriamonti', kat: 'essen', name: 'Trattoria Monti',
+    lat: 41.8962, lng: 12.5024,
+    text: 'Kleine Familien-Trattoria im Viertel Esquilino, ca. 15 Minuten vom Hotel, mit Küche aus den Marken.',
+    tipp: 'Klein und beliebt: unbedingt vorher reservieren.',
+    preis: '€€'
+  },
+  {
+    id: 'testaccio', kat: 'markt', name: 'Markt von Testaccio',
+    lat: 41.8768, lng: 12.4745,
+    text: 'Überdachter Markt der Römer: Obst, Käse, Schinken und kleine Imbissstände mit Leckereien.',
+    tipp: 'Mo–Sa ca. 7–15 Uhr. Mittags an einem der Stände essen, z. B. Trapizzino (gefüllte Pizzataschen) oder frische Pasta.',
+    preis: '€'
+  },
+  {
+    id: 'freni', kat: 'bar', name: 'Freni e Frizioni',
+    lat: 41.8899, lng: 12.4697,
+    text: 'Beliebte Aperitivo-Bar in einer alten Werkstatt in Trastevere, ab ca. 18:30 mit Buffet zum Drink.',
+    tipp: 'Echtes römisches Aperitivo-Gefühl, vor dem Abendessen.',
+    preis: '€'
+  },
+  {
+    id: 'mecenate', kat: 'bar', name: 'Terrazza dei Papi (Mecenate Palace)',
+    lat: 41.8970, lng: 12.5000,
+    text: 'Dachterrasse eines Hotels nahe dem Hotel, mit Blick auf die Kirche Santa Maria Maggiore. Laut Reiseführern vergleichsweise günstig.',
+    tipp: 'Viele Dachterrassen sind im Winter geschlossen. Vorher anrufen oder im Hotel fragen!',
+    preis: '€€'
+  },
+
   // ---------- Café & Eis ----------
   {
     id: 'giolitti', kat: 'cafe', name: 'Giolitti',
@@ -288,17 +341,31 @@ export const ORTE = [
     preis: '€'
   },
   {
-    id: 'santeustachio', kat: 'cafe', name: "Sant'Eustachio Il Caffè",
+    id: 'santeustachio', kat: 'cafe', espresso: true, name: "Sant'Eustachio Il Caffè",
     lat: 41.8981, lng: 12.4754,
     text: 'Eine der berühmtesten Kaffeebars Roms. Der Espresso kommt schon gesüßt.',
     tipp: 'Wer keinen Zucker will: "senza zucchero" sagen.',
     preis: '€'
   },
   {
-    id: 'tazzadoro', kat: 'cafe', name: "Tazza d'Oro",
+    id: 'tazzadoro', kat: 'cafe', espresso: true, name: "Tazza d'Oro",
     lat: 41.8995, lng: 12.4775,
     text: 'Traditionsrösterei am Pantheon.',
     tipp: 'Im Sommer die "Granita di caffè con panna" probieren: Kaffee-Eis mit Sahne.',
+    preis: '€'
+  },
+  {
+    id: 'cafferoscioli', kat: 'cafe', espresso: true, name: 'Roscioli Caffè',
+    lat: 41.8939, lng: 12.4748,
+    text: 'Kleine Kaffeebar der Roscioli-Familie mit hervorragendem Espresso und süßen Teilchen.',
+    tipp: 'Am Tresen bestellen und stehend trinken, wie die Römer.',
+    preis: '€'
+  },
+  {
+    id: 'brasile', kat: 'cafe', espresso: true, name: 'Antico Caffè del Brasile',
+    lat: 41.8960, lng: 12.4920,
+    text: 'Traditionsreiche Kaffeerösterei im Viertel Monti (seit 1906), mit Holztheke und viel Charme.',
+    tipp: 'Hier soll schon der junge Papst Johannes Paul II. Kaffee gekauft haben.',
     preis: '€'
   },
   {
@@ -315,50 +382,59 @@ export const ORTE = [
  *  Jeder Punkt: { zeit, titel, ort (id aus ORTE, optional), text, art }
  *  art: 'weg' (unterwegs), 'essen', 'pause', 'programm' (Standard)
  *
- *  Reihenfolge mit Absicht: Vatikan am 2. Tag, weil die Vatikanischen Museen
- *  sonntags meist geschlossen sind (außer letzter Sonntag im Monat).
+ *  ort: 'hotel' verweist auf das Hotel aus REISE.hotel.
+ *  Reihenfolge mit Absicht: Vatikan am Dienstag, weil der Petersdom mittwochs
+ *  vormittags wegen der Papst-Audienz oft geschlossen ist.
  */
 export const TAGE = [
   {
-    titel: 'Ankommen & Altstadt',
-    motto: 'Erst mal ankommen, dann das schönste Rom zu Fuß.',
+    titel: 'Ankommen in Rom',
+    motto: 'Landen, einchecken, und der erste Wein auf Rom!',
     punkte: [
-      { zeit: 'Vormittag', titel: 'Anreise & Hotel', art: 'weg', text: 'Ankommen, Koffer ins Hotel bringen, kurz frisch machen.' },
-      { zeit: '13:00', titel: 'Pizza auf die Hand', ort: 'forno', art: 'essen', text: 'Ein Stück Pizza Bianca zur Stärkung.' },
-      { zeit: '14:00', titel: "Bummel über den Campo de' Fiori", ort: 'campo', text: 'Der bunte Markt und die Gassen drumherum.' },
-      { zeit: '15:00', titel: 'Piazza Navona', ort: 'navona', text: 'Brunnen bewundern, Straßenkünstlern zuschauen.' },
-      { zeit: '16:00', titel: 'Pantheon', ort: 'pantheon', text: 'Unter der berühmten Kuppel stehen.' },
-      { zeit: '16:45', titel: 'Eis-Pause', ort: 'giolitti', art: 'pause', text: 'Das erste echte italienische Eis!' },
-      { zeit: '18:00', titel: 'Trevi-Brunnen', ort: 'trevi', text: 'Münze werfen, damit ihr wiederkommt.' },
-      { zeit: '18:45', titel: 'Spanische Treppe', ort: 'spanischetreppe', text: 'Abendstimmung von oben genießen.' },
-      { zeit: '20:00', titel: 'Abendessen', ort: 'francesco', art: 'essen', text: 'Pizza oder Pasta auf dem kleinen Platz.' }
+      { zeit: '16:15', titel: 'Abflug in Dortmund', art: 'weg', text: 'Parkticket fürs Auto gut einstecken. Buon viaggio!' },
+      { zeit: '18:25', titel: 'Landung in Rom-Fiumicino', art: 'weg', text: 'Den Schildern „Treni / Trains“ folgen zum Leonardo Express (ca. 32 Min. bis Termini). Oder Taxi zum Festpreis.' },
+      { zeit: 'ca. 20:00', titel: 'Check-in im Hotel', ort: 'hotel', text: 'Von Termini 5–7 Minuten zu Fuß. Koffer abstellen, kurz frisch machen.' },
+      { zeit: '20:30', titel: 'Erster Abend', ort: 'trimani', art: 'essen', text: 'Ein Glas Wein und etwas Warmes, ganz in der Nähe.' }
     ]
   },
   {
-    titel: 'Vatikan & Trastevere',
-    motto: 'Kunst, Kuppeln und ein Abend im gemütlichsten Viertel.',
+    titel: 'Vatikan & Altstadt',
+    motto: 'Kuppeln, Kunst, Gassen und der erste echte Espresso.',
     punkte: [
-      { zeit: '08:00', titel: 'Petersdom', ort: 'petersdom', text: 'Früh da sein, Schultern und Knie bedeckt!' },
-      { zeit: '10:00', titel: 'Vatikanische Museen', ort: 'vatikanmuseen', text: 'Mit Online-Ticket. Höhepunkt: Sixtinische Kapelle.' },
-      { zeit: '13:00', titel: 'Pizza-Pause', ort: 'pizzarium', art: 'essen', text: 'Pizza vom Blech.' },
-      { zeit: '14:30', titel: 'Engelsbrücke & Engelsburg', ort: 'engelsburg', text: 'Über den Tiber zurück in die Altstadt.' },
-      { zeit: '15:30', titel: 'Eis in der Via dei Coronari', ort: 'teatro', art: 'pause', text: 'Durch eine der schönsten Gassen Roms bummeln.' },
-      { zeit: '16:30', titel: 'Spaziergang auf den Gianicolo', ort: 'gianicolo', text: 'Ein schöner Anstieg durch Trastevere hinauf, oben wartet der beste Blick über Rom, am schönsten zum Sonnenuntergang.' },
-      { zeit: '18:30', titel: 'Abend in Trastevere', ort: 'trastevere', text: 'Wieder hinunter und durch die Gassen schlendern, Santa Maria in Trastevere anschauen.' },
-      { zeit: '19:30', titel: 'Abendessen', ort: 'daenzo', art: 'essen', text: 'Römische Küche in der Trattoria.' }
+      { zeit: '07:30', titel: 'Frühstück', art: 'pause', text: 'Gut stärken, heute wird viel gelaufen.' },
+      { zeit: '08:15', titel: 'Mit der Metro zum Vatikan', art: 'weg', text: 'Metro A ab Termini Richtung Battistini bis „Ottaviano“ (ca. 15 Min.). Bezahlen einfach kontaktlos mit der Bankkarte am Drehkreuz.' },
+      { zeit: '08:45', titel: 'Petersplatz & Petersdom', ort: 'petersdom', text: 'Morgens ist es am ruhigsten. Wer mag: hinauf auf die Kuppel!' },
+      { zeit: '10:30', titel: 'Vatikanische Museen', ort: 'vatikanmuseen', text: 'Mit Online-Ticket (oder Führung). Höhepunkt: Sixtinische Kapelle.' },
+      { zeit: '13:30', titel: 'Pizza-Pause', ort: 'pizzarium', art: 'essen', text: 'Pizza vom Blech, nach Gewicht.' },
+      { zeit: '14:30', titel: 'Engelsbrücke & Engelsburg', ort: 'engelsburg', text: 'Über den Tiber in die Altstadt.' },
+      { zeit: '15:00', titel: 'Bummel durch die Via dei Coronari', ort: 'teatro', text: 'Eine der schönsten Gassen Roms, mit Antiquitätenläden und Eis.' },
+      { zeit: '15:30', titel: 'Piazza Navona', ort: 'navona', text: 'Berninis Vierströmebrunnen bewundern.' },
+      { zeit: '16:00', titel: 'Espresso!', ort: 'santeustachio', art: 'pause', text: 'Mamas Wunsch: ein richtig guter Espresso in einem schönen Café. ☕' },
+      { zeit: '16:20', titel: 'Pantheon', ort: 'pantheon', text: 'Unter der fast 1900 Jahre alten Kuppel stehen.' },
+      { zeit: '16:50', titel: 'Trevi-Brunnen', ort: 'trevi', text: 'Münze werfen, damit ihr wiederkommt. In der Dämmerung wird er beleuchtet.' },
+      { zeit: '17:10', titel: 'Sonnenuntergang auf dem Pincio', ort: 'pincio', text: 'Über die Spanische Treppe hinauf. Die Sonne geht Anfang Februar gegen 17:25 Uhr unter.' },
+      { zeit: '18:15', titel: 'Zurück zum Hotel', art: 'weg', text: 'Metro A ab „Spagna“ bis Termini (2 Stationen) oder Taxi. Kurz die Füße hochlegen.' },
+      { zeit: '19:45', titel: 'Abendessen', ort: 'trattoriamonti', art: 'essen', text: 'Urige Trattoria, ca. 15 Min. zu Fuß vom Hotel (reserviert?).' }
     ]
   },
   {
-    titel: 'Das antike Rom & Abschied',
-    motto: 'Auf den Spuren von Caesar und ein letzter Blick über die Stadt.',
+    titel: 'Antikes Rom, Markt & Trastevere',
+    motto: 'Kolosseum, ein römischer Markt und ein Abend im gemütlichsten Viertel.',
     punkte: [
-      { zeit: '09:00', titel: 'Kolosseum', ort: 'kolosseum', text: 'Mit Zeitfenster-Ticket rein. Ausweis mitnehmen!' },
+      { zeit: '07:30', titel: 'Frühstück', art: 'pause', text: 'Heute wird es ein langer, schöner Tag zu Fuß.' },
+      { zeit: '08:15', titel: 'Santa Maria Maggiore', ort: 'smaggiore', text: 'Goldmosaiken auf dem Weg, um diese Zeit fast menschenleer.' },
+      { zeit: '08:40', titel: 'Durch das Viertel Monti', ort: 'brasile', art: 'pause', text: 'Ein Morgen-Espresso in der alten Rösterei.' },
+      { zeit: '09:15', titel: 'Kolosseum', ort: 'kolosseum', text: 'Mit Zeitfenster-Ticket rein. Ausweis mitnehmen!' },
       { zeit: '10:45', titel: 'Forum Romanum & Palatin', ort: 'forum', text: 'Durch die Ruinen spazieren, oben auf dem Palatin die Aussicht genießen.' },
       { zeit: '12:30', titel: 'Aussicht vom Kapitol', ort: 'kapitol', text: 'Die kostenlose Terrasse hinter dem Rathaus.' },
       { zeit: '13:00', titel: 'Mund der Wahrheit', ort: 'bocca', text: 'Das Hand-Foto!' },
-      { zeit: '13:30', titel: 'Orangengarten & Schlüsselloch', ort: 'orangengarten', art: 'pause', text: 'Auf der Bank ausruhen, dann durchs Schlüsselloch schauen.' },
-      { zeit: '14:15', titel: 'Abschieds-Mittagessen', ort: 'dafelice', art: 'essen', text: 'Cacio e Pepe, am Tisch gemischt (reserviert?).' },
-      { zeit: 'Abend', titel: 'Heimreise', art: 'weg', text: 'Koffer holen und zum Flughafen. Arrivederci, Roma!' }
+      { zeit: '13:20', titel: 'Orangengarten & Schlüsselloch', ort: 'orangengarten', text: 'Hinauf auf den Aventin: Aussicht genießen, dann durchs Schlüsselloch schauen.' },
+      { zeit: '14:00', titel: 'Mittagessen auf dem Markt', ort: 'testaccio', art: 'essen', text: 'Durch die Stände bummeln und an einem Imbiss essen (Stände schließen gegen 15 Uhr).' },
+      { zeit: '15:15', titel: 'Über den Tiber nach Trastevere', ort: 'trastevere', art: 'weg', text: 'Über die Ponte Sublicio, dann durch die Gassen zur Kirche Santa Maria in Trastevere.' },
+      { zeit: '16:30', titel: 'Sonnenuntergang am Gianicolo', ort: 'gianicolo', text: 'Ein schöner Anstieg, oben der weiteste Blick über Rom.' },
+      { zeit: '18:30', titel: 'Aperitivo', ort: 'freni', art: 'pause', text: 'Ein Spritz mit Häppchen, wie die Römer.' },
+      { zeit: '19:45', titel: 'Abendessen', ort: 'daenzo', art: 'essen', text: 'Römische Küche: Cacio e Pepe oder Carbonara. Keine Reservierung, evtl. kurz anstehen.' },
+      { zeit: '21:30', titel: 'Zurück zum Hotel', art: 'weg', text: 'Bus H fährt von der Viale di Trastevere direkt bis Termini (ca. 25 Min.), oder Taxi.' }
     ]
   }
 ];
@@ -368,24 +444,40 @@ export const TAGE = [
  */
 export const PACKLISTE = [
   { gruppe: 'Wichtig', emoji: '🪪', sachen: [
-    'Personalausweis', 'Flug- bzw. Zugtickets (auch auf dem Handy)', 'Bankkarte & etwas Bargeld',
-    'Krankenkassenkarte (EHIC, die blaue Rückseite)', 'Hotelbestätigung', 'Tickets Kolosseum & Vatikan'
+    'Personalausweise', 'Bordkarten (auch auf dem Handy)', 'Bankkarte & etwas Bargeld',
+    'Krankenkassenkarte (EHIC, die blaue Rückseite)', 'Hotelbestätigung', 'Tickets Kolosseum & Vatikan',
+    'Autoschlüssel & Parkticket'
   ]},
-  { gruppe: 'Kleidung', emoji: '👗', sachen: [
-    'Bequeme, eingelaufene Schuhe', 'Tuch oder Jacke für Schultern (Kirchen!)', 'Hose oder Rock über die Knie',
-    'Leichte Regenjacke', 'Schlafsachen', 'Unterwäsche & Socken für 3 Tage', 'Etwas Schickes fürs Abendessen'
+  { gruppe: 'Kleidung (Februar: ca. 13 °C, abends kühl)', emoji: '🧥', sachen: [
+    'Bequeme, eingelaufene Schuhe', 'Warme Jacke', 'Schal & Mütze', 'Pullover oder Strickjacke zum Drüberziehen',
+    'Hose oder Rock über die Knie (Kirchen!)', 'Schlafsachen', 'Unterwäsche & Socken', 'Etwas Schickes fürs Abendessen'
   ]},
   { gruppe: 'Kulturbeutel', emoji: '🧴', sachen: [
-    'Zahnbürste & Zahnpasta', 'Medikamente (für 1–2 Tage extra)', 'Sonnencreme', 'Blasenpflaster',
-    'Brille / Ersatzbrille', 'Flüssigkeiten im Handgepäck max. 100 ml im Beutel'
+    'Zahnbürste & Zahnpasta', 'Medikamente (für 1–2 Tage extra)', 'Blasenpflaster',
+    'Brille / Sonnenbrille', 'Handcreme & Lippenpflege', 'Flüssigkeiten im Handgepäck max. 100 ml im Beutel'
   ]},
   { gruppe: 'Technik', emoji: '🔌', sachen: [
-    'Handy', 'Ladekabel', 'Powerbank (nur ins Handgepäck)', 'Kopfhörer'
+    'Handys', 'Ladekabel', 'Powerbank (nur ins Handgepäck)'
   ]},
   { gruppe: 'Für unterwegs', emoji: '🎒', sachen: [
     'Kleiner Rucksack oder Umhängetasche mit Reißverschluss', 'Trinkflasche (Trinkbrunnen in ganz Rom!)',
-    'Sonnenbrille & Sonnenhut', 'Taschentücher', 'Kleiner Regenschirm', 'Münzen für den Trevi-Brunnen'
+    'Kleiner Regenschirm', 'Taschentücher', 'Münzen für den Trevi-Brunnen'
   ]}
+];
+
+/**
+ * VORBEREITUNG – To-dos vor der Reise (Liste zum Abhaken)
+ */
+export const VORBEREITUNG = [
+  'Kolosseum-Tickets buchen (Mi 3.2., ca. 9:15 Uhr) – offiziell auf ticketing.colosseo.it',
+  'Vatikanische Museen buchen (Di 2.2., ca. 10:30 Uhr) – auf museivaticani.va, gern mit Führung',
+  'Trattoria Monti für Di 2.2., 19:45 Uhr reservieren',
+  'Parkplatz am Flughafen Dortmund buchen',
+  'Online einchecken (ca. 24–48 Std. vorher)',
+  'Personalausweise: noch gültig?',
+  'Etwas Euro-Bargeld besorgen',
+  'Diese App auf Mamas Handy auf den Startbildschirm legen',
+  'Einmal alle Seiten der App öffnen (dann geht sie auch offline)'
 ];
 
 /**
@@ -429,6 +521,8 @@ export const SPRACHE = [
  * WISSEN – "Gut zu wissen"
  */
 export const WISSEN = [
+  { emoji: '🧣', titel: 'Rom im Februar', text: 'Tagsüber ca. 12–14 °C, abends 4–6 °C, um 17:30 Uhr wird es dunkel. Dafür ist es viel leerer als im Sommer!' },
+  { emoji: '🚇', titel: 'Metro & Bus', text: 'Einfach die Bankkarte (oder das Handy) kontaktlos ans Drehkreuz oder an den Automaten im Bus halten. Eine Fahrt kostet ca. 1,50 €. Bus H fährt von Trastevere direkt zu Termini.' },
   { emoji: '⛲', titel: 'Kostenloses Trinkwasser', text: 'Überall in Rom stehen kleine Trinkbrunnen ("Nasoni"). Das Wasser ist frisch und trinkbar. Einfach die Flasche auffüllen.' },
   { emoji: '⛪', titel: 'Kirchen-Kleiderordnung', text: 'In Kirchen, vor allem im Petersdom, müssen Schultern und Knie bedeckt sein. Ein Tuch in der Tasche hilft.' },
   { emoji: '☕', titel: 'Kaffee wie die Römer', text: 'Am Tresen ("al banco") ist der Kaffee viel günstiger als am Tisch. Cappuccino trinkt man nur bis mittags.' },
