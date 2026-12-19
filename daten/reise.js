@@ -22,7 +22,7 @@
 
 export const REISE = {
   titel: 'Rom',
-  untertitel: 'Unser Wochenende in der Ewigen Stadt',
+  untertitel: 'Euer Wochenende in der Ewigen Stadt',
   // Wie soll die App Mama begrüßen?
   anrede: 'Mama',
 
@@ -198,6 +198,13 @@ export const ORTE = [
     preis: 'kostenlos'
   },
   {
+    id: 'gianicolo', kat: 'aussicht', name: 'Gianicolo-Hügel',
+    lat: 41.8913, lng: 12.4613,
+    text: 'Der Hügel über Trastevere mit einem weiten Panoramablick über die ganze Stadt bis zu den Albaner Bergen.',
+    tipp: 'Jeden Tag um 12 Uhr wird hier ein Kanonenschuss abgefeuert. Zum Sonnenuntergang besonders schön.',
+    preis: 'kostenlos'
+  },
+  {
     id: 'pincio', kat: 'aussicht', name: 'Pincio-Terrasse',
     lat: 41.9113, lng: 12.4785,
     text: 'Aussichtsterrasse über der Piazza del Popolo am Rand des Parks Villa Borghese.',
@@ -320,7 +327,7 @@ export const TAGE = [
       { zeit: '15:00', titel: 'Piazza Navona', ort: 'navona', text: 'Brunnen bewundern, Straßenkünstlern zuschauen.' },
       { zeit: '16:00', titel: 'Pantheon', ort: 'pantheon', text: 'Unter der berühmten Kuppel stehen.' },
       { zeit: '16:45', titel: 'Eis-Pause', ort: 'giolitti', art: 'pause', text: 'Das erste echte italienische Eis!' },
-      { zeit: '18:00', titel: 'Trevi-Brunnen', ort: 'trevi', text: 'Münze werfen, damit wir wiederkommen.' },
+      { zeit: '18:00', titel: 'Trevi-Brunnen', ort: 'trevi', text: 'Münze werfen, damit ihr wiederkommt.' },
       { zeit: '18:45', titel: 'Spanische Treppe', ort: 'spanischetreppe', text: 'Abendstimmung von oben genießen.' },
       { zeit: '20:00', titel: 'Abendessen', ort: 'francesco', art: 'essen', text: 'Pizza oder Pasta auf dem kleinen Platz.' }
     ]
@@ -334,8 +341,8 @@ export const TAGE = [
       { zeit: '13:00', titel: 'Pizza-Pause', ort: 'pizzarium', art: 'essen', text: 'Pizza vom Blech.' },
       { zeit: '14:30', titel: 'Engelsbrücke & Engelsburg', ort: 'engelsburg', text: 'Über den Tiber zurück in die Altstadt.' },
       { zeit: '15:30', titel: 'Eis in der Via dei Coronari', ort: 'teatro', art: 'pause', text: 'Durch eine der schönsten Gassen Roms bummeln.' },
-      { zeit: 'Nachmittag', titel: 'Pause im Hotel', art: 'pause', text: 'Füße hochlegen, bevor es zum Abendessen geht.' },
-      { zeit: '18:30', titel: 'Abend in Trastevere', ort: 'trastevere', text: 'Durch die Gassen schlendern, Santa Maria in Trastevere anschauen.' },
+      { zeit: '16:30', titel: 'Spaziergang auf den Gianicolo', ort: 'gianicolo', text: 'Ein schöner Anstieg durch Trastevere hinauf, oben wartet der beste Blick über Rom, am schönsten zum Sonnenuntergang.' },
+      { zeit: '18:30', titel: 'Abend in Trastevere', ort: 'trastevere', text: 'Wieder hinunter und durch die Gassen schlendern, Santa Maria in Trastevere anschauen.' },
       { zeit: '19:30', titel: 'Abendessen', ort: 'daenzo', art: 'essen', text: 'Römische Küche in der Trattoria.' }
     ]
   },

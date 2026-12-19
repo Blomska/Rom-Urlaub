@@ -59,7 +59,7 @@ npm run pruefen      # prüft Daten und Dateien
 1. Repository auf **Public** stellen (GitHub Pages ist für private Repos nur mit bezahltem Konto verfügbar). Es stehen keine geheimen Daten im Code; Hotel-Adresse und Telefonnummern sind dann allerdings öffentlich sichtbar.
 2. **Settings → Pages → Source: „GitHub Actions“** wählen.
 3. Einen Push auf `main` machen (oder unter **Actions → Veröffentlichen → Run workflow**).
-4. Die Adresse steht danach unter Settings → Pages, z. B. `https://blomska.github.io/Rom-Reise-Mama/`.
+4. Die Adresse steht danach unter Settings → Pages, z. B. `https://blomska.github.io/Rom-Urlaub/`.
 
 Mama öffnet den Link auf dem Handy und legt ihn auf den Startbildschirm (Anleitung steht in der App unter ⚙️ Einstellungen).
 

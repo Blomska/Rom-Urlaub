@@ -12,12 +12,12 @@ Eine Web-App, die Mama vor und während des Rom-Wochenendes (3 Tage) begleitet: 
 |---|---|---|
 | Reiseziel ist **Rom**, **3 Tage** (z. B. Fr–So) | Projektname „Website Rom“, „1 Wochenende, vielleicht 3 Tage“ | `daten/reise.js` → `TAGE` |
 | Reisedatum und Hotel stehen noch nicht fest | nichts dazu bekannt | `REISE.start`, `REISE.hotel` |
-| Mama und mindestens eine Begleitung | „Tisch für zwei“ in den Sätzen | `SPRACHE` |
-| Die App spricht Mama mit „Sie“ an, wie die Einkaufs-App | bestehender Stil | Texte in `app.js` |
+| ✅ Mama und Papa fahren, beide gut zu Fuß und gern spazieren | von Kai bestätigt | Gehzeiten mit 4,5 km/h, Plan mit Spaziergängen |
+| ✅ Die App duzt Mama | von Kai gewünscht | Texte in `app.js` |
 | Anreise per Flug nach Fiumicino | häufigster Weg | `REISE.anreise` |
 | **Karte mit OpenStreetMap statt Google-Maps-Karte**, Navigation öffnet Google Maps | Google Maps JavaScript API braucht API-Schlüssel und Kreditkarte; so ist alles kostenlos und Mama landet trotzdem in der gewohnten Google-Maps-App | `app.js` → Karte |
 | Speicherung nur auf Mamas Handy | einfach, kein Konto nötig | später Firebase (siehe unten) |
-| Eigenes Repo `Rom-Reise-Mama`, öffentlich, Veröffentlichung per GitHub Pages | wie bei Mama-Einkauf | README |
+| ✅ Repo `Blomska/Rom-Urlaub`, öffentlich, Veröffentlichung per GitHub Pages | von Kai angelegt | README |
 
 ## Aufbau (Phase 1, erledigt)
 
@@ -35,7 +35,7 @@ Eine Web-App, die Mama vor und während des Rom-Wochenendes (3 Tage) begleitet: 
 2. **Vatikan & Trastevere:** Petersdom früh → Vatikanische Museen → Pizzarium → Engelsbrücke → Eis in der Via dei Coronari → Pause im Hotel → Trastevere, Da Enzo al 29
 3. **Das antike Rom & Abschied:** Kolosseum → Forum Romanum & Palatin → Kapitol-Terrasse → Mund der Wahrheit → Orangengarten & Schlüsselloch → Mittagessen Da Felice → Heimreise
 
-Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags meist geschlossen. Bewusst gemütlich mit Pausen geplant; Roscioli, Armando, Sant'Eustachio u. a. stehen als Alternativen unter „Orte“.
+Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags meist geschlossen. Da beide gut zu Fuß sind, gibt es Spaziergänge (z. B. hinauf zum Gianicolo); Roscioli, Armando, Sant'Eustachio u. a. stehen als Alternativen unter „Orte“.
 
 ## Vor der Reise erledigen (Checkliste)
 
@@ -69,6 +69,6 @@ Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags 
 1. Wann genau und von welchem Flughafen? Mit Hotel schon gebucht?
 2. Wer fährt mit (nur Mama und du, oder mehr)?
 3. Hat Mama Lieblingsessen oder Dinge, die sie nicht mag/verträgt?
-4. Wie fit ist Mama zu Fuß? (Bestimmt das Tempo und ob Taxi/Hop-on-Hop-off-Bus in den Plan sollen.)
+4. ✅ Beantwortet: beide gut zu Fuß.
 5. Soll die App für alle Mitreisenden synchron sein (Firebase) oder reicht Mamas Handy?
 6. Gibt es Dinge, die Mama unbedingt sehen will (z. B. Papst-Audienz am Mittwoch, Oper, bestimmte Kirche)?

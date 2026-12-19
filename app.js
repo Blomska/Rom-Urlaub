@@ -13,7 +13,7 @@
 
 import { REISE, KATEGORIEN, ORTE, TAGE, PACKLISTE, SPRACHE, WISSEN, NOTFALL } from './daten/reise.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const $ = (sel, root = document) => root.querySelector(sel);
 const inhalt = $('#inhalt');
 const ortById = Object.fromEntries(ORTE.map((o) => [o.id, o]));
@@ -96,9 +96,9 @@ function distanz(a, b) {
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
-/** Gehzeit grob geschätzt: Luftlinie × 1,3 (Umwege), 4 km/h gemütlich. */
+/** Gehzeit grob geschätzt: Luftlinie × 1,3 (Umwege), 4,5 km/h (Mama & Papa sind gut zu Fuß). */
 function gehzeit(meter) {
-  const min = Math.max(1, Math.round((meter * 1.3) / (4000 / 60)));
+  const min = Math.max(1, Math.round((meter * 1.3) / (4500 / 60)));
   return min < 60 ? `${min} Min.` : `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
 }
 function entfernungText(meter) {
@@ -117,10 +117,10 @@ const hotelOrt = () => (hatHotel() && REISE.hotel.lat != null)
 let position = null;
 function standortHolen() {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error('Ihr Gerät kann den Standort nicht bestimmen.')); return; }
+    if (!navigator.geolocation) { reject(new Error('Dein Handy kann den Standort nicht bestimmen.')); return; }
     navigator.geolocation.getCurrentPosition(
       (p) => { position = { lat: p.coords.latitude, lng: p.coords.longitude }; resolve(position); },
-      () => reject(new Error('Standort nicht verfügbar. Bitte in den Einstellungen erlauben.')),
+      () => reject(new Error('Standort nicht verfügbar. Bitte in den Handy-Einstellungen erlauben.')),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
     );
   });
@@ -199,7 +199,7 @@ function seiteHeute() {
     hero = `
       <div class="karte-box karte-box--hero">
         <p class="hero-text">Schön war's! 💛</p>
-        <p class="klein">Im Tagebuch stehen Ihre Erinnerungen.</p>
+        <p class="klein">Im Tagebuch stehen deine Erinnerungen.</p>
         <a class="knopf knopf--voll" href="#tagebuch">📔 Tagebuch öffnen</a>
       </div>`;
   } else {
@@ -326,7 +326,7 @@ async function wetterLaden() {
 function seiteMuenze() {
   inhalt.innerHTML = `
     <div class="karte-box muenze-box">
-      <p>Mit dem Rücken zum Brunnen stellen, die Münze mit der rechten Hand über die linke Schulter werfen …</p>
+      <p>Stell dich mit dem Rücken zum Brunnen und wirf die Münze mit der rechten Hand über die linke Schulter …</p>
       <div class="brunnen" aria-hidden="true">⛲<span class="muenze" id="muenze">🪙</span></div>
       <button class="knopf knopf--voll" id="werfen" type="button">Münze werfen!</button>
       <p class="hero-text" id="muenze-text" aria-live="polite"></p>
@@ -339,8 +339,8 @@ function seiteMuenze() {
     speicher.schreiben('muenzen', anzahl);
     setTimeout(() => {
       $('#muenze-text').textContent = anzahl === 1
-        ? 'Platsch! Jetzt kommen Sie ganz sicher wieder nach Rom. 💛'
-        : `${anzahl} Münzen! Der Legende nach: 2 = eine neue Liebe, 3 = eine Hochzeit in Rom 😉`;
+        ? 'Platsch! Jetzt kommst du ganz sicher wieder nach Rom. 💛'
+        : `${anzahl} Münzen! Der Legende nach: 2 = eine neue Liebe, 3 = eine Hochzeit in Rom 😉 (Papa fragen!)`;
       if (navigator.vibrate) navigator.vibrate(60);
     }, 900);
   });
@@ -400,7 +400,7 @@ function seitePlan(param) {
     </div>
     <div class="zeitleiste">${punkte}</div>
     <a class="knopf knopf--hell knopf--voll-breit" href="#karte/tag${tagIndex + 1}">🗺️ Diesen Tag auf der Karte zeigen</a>
-    <p class="klein mitte">Die Uhrzeiten sind nur Vorschläge. Pausen sind wichtiger als Programm! 😊</p>`;
+    <p class="klein mitte">Die Uhrzeiten sind nur Vorschläge. Lasst euch treiben! 😊</p>`;
 }
 
 /** Klicks auf "Abhaken" (auf Heute und Plan). */
@@ -481,7 +481,7 @@ function karteVorbereiten() {
       const pos = await standortHolen();
       if (ichMarker) ichMarker.remove();
       ichMarker = L.circleMarker([pos.lat, pos.lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#2F6690', fillOpacity: 1 })
-        .addTo(karte).bindPopup('Hier sind Sie gerade.');
+        .addTo(karte).bindPopup('Hier bist du gerade.');
       karte.setView([pos.lat, pos.lng], 16);
     } catch (err) { meldung(err.message); }
   });
@@ -530,7 +530,7 @@ function seiteKarte(param) {
       $('#karte-hinweis').textContent = `Tag ${idx + 1}: Die Zahlen zeigen die Reihenfolge.`;
       return;
     }
-    $('#karte-hinweis').textContent = 'Tippen Sie auf eine Markierung für Infos und den Weg dorthin.';
+    $('#karte-hinweis').textContent = 'Tipp auf eine Markierung für Infos und den Weg dorthin.';
     markerZeichnen();
     const ort = param && (ortById[param] || (param === 'hotel' && hotelOrt()));
     if (ort) {
@@ -565,9 +565,9 @@ function seiteOrte(param) {
     <button class="knopf knopf--hell knopf--voll-breit" type="button" id="orte-naehe">
       📍 ${position ? 'Entfernungen aktualisieren' : 'Was ist in meiner Nähe?'}</button>
     ${orte.length ? '' : `<p class="karte-box karte-box--hinweis">${filter === 'favoriten'
-      ? 'Noch nichts gemerkt. Tippen Sie bei einem Ort auf ♡, dann erscheint er hier.' : 'Hier ist noch nichts eingetragen.'}</p>`}
+      ? 'Noch nichts gemerkt. Tipp bei einem Ort auf ♡, dann erscheint er hier.' : 'Hier ist noch nichts eingetragen.'}</p>`}
     ${orte.map((o) => ortKarte(o, favoriten.has(o.id))).join('')}
-    <p class="klein mitte">Restaurants & Öffnungszeiten sind Vorschläge: Vor dem Hingehen am besten kurz in Google Maps prüfen.</p>`;
+    <p class="klein mitte">Restaurants & Öffnungszeiten sind Vorschläge: Schau vor dem Hingehen am besten kurz in Google Maps nach.</p>`;
 
   $('#orte-naehe').addEventListener('click', async () => {
     try { await standortHolen(); zeigen(); meldung('Sortiert nach Entfernung'); } catch (err) { meldung(err.message); }
@@ -730,7 +730,7 @@ function sprechen(text) {
 
 function seiteSprache() {
   inhalt.innerHTML = `
-    <p class="klein">Tippen Sie auf 🔊, dann liest das Handy den Satz auf Italienisch vor. Man kann es auch einfach dem Kellner zeigen!</p>
+    <p class="klein">Tipp auf 🔊, dann liest das Handy den Satz auf Italienisch vor. Du kannst ihn auch einfach dem Kellner zeigen!</p>
     ${SPRACHE.map((g) => `
       <h2 class="abschnitt">${h(g.gruppe)}</h2>
       ${g.saetze.map((s) => `
@@ -764,7 +764,7 @@ function seiteHilfe() {
   inhalt.innerHTML = `
     <div class="karte-box karte-box--taxi">
       <h2 class="box-titel">🚕 Taxi-Karte</h2>
-      <p class="klein">Dem Taxifahrer einfach diesen Bildschirm zeigen:</p>
+      <p class="klein">Zeig dem Taxifahrer einfach diesen Bildschirm:</p>
       <p class="taxi-satz" lang="it">Mi porti a questo indirizzo, per favore:</p>
       ${hatHotel()
         ? `<p class="taxi-adresse">${h(hotel.name)}<br>${h(hotel.adresse)}</p>`
@@ -795,7 +795,7 @@ function seiteHilfe() {
 function seiteTagebuch() {
   const buch = speicher.lesen('tagebuch', {});
   inhalt.innerHTML = `
-    <p class="klein">Was war heute am schönsten? Alles wird automatisch auf diesem Handy gespeichert.</p>
+    <p class="klein">Was war heute am schönsten? Alles wird automatisch auf deinem Handy gespeichert.</p>
     ${TAGE.map((t, i) => `
       <section class="karte-box">
         <h2 class="box-titel">${h(tagName(i, true))} · ${h(t.titel)}</h2>
