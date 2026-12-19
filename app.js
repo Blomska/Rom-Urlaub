@@ -14,7 +14,7 @@
 import { REISE, KATEGORIEN, ORTE, TAGE, PACKLISTE, VORBEREITUNG, SPRACHE, WISSEN, NOTFALL } from './daten/reise.js';
 import { fotosVonTag, fotoSpeichern, fotoLoeschen, fotoVerkleinern } from './fotos.js';
 
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.4.2';
 const $ = (sel, root = document) => root.querySelector(sel);
 const inhalt = $('#inhalt');
 const ortById = Object.fromEntries(ORTE.map((o) => [o.id, o]));
@@ -424,9 +424,14 @@ function seitePlan(param) {
   }).join('');
 
   inhalt.innerHTML = `
-    <div class="chips chips--tage" role="tablist">
-      ${TAGE.map((_, i) => `<a class="chip ${i === tagIndex ? 'chip--aktiv' : ''}" role="tab" aria-selected="${i === tagIndex}"
-        href="#plan/${i + 1}">${h(tagName(i))}</a>`).join('')}
+    <div class="chips chips--tage" role="tablist" style="--anzahl:${TAGE.length}">
+      ${TAGE.map((_, i) => {
+        const d = tagDatum(i);
+        const oben = d ? d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '') : 'Tag';
+        const unten = d ? `${d.getDate()}.${d.getMonth() + 1}.` : String(i + 1);
+        return `<a class="chip ${i === tagIndex ? 'chip--aktiv' : ''}" role="tab" aria-selected="${i === tagIndex}"
+          href="#plan/${i + 1}"><strong>${h(oben)}</strong><span>${h(unten)}</span></a>`;
+      }).join('')}
     </div>
     <div class="tag-kopf">
       <h2 class="tag-titel">${h(tag.titel)}</h2>
@@ -492,7 +497,7 @@ function karteVorbereiten() {
 
   $('#karte-filter').innerHTML = Object.entries(KATEGORIEN)
     .filter(([id]) => id !== 'hotel' || hotelOrt())
-    .map(([id, k]) => `<button type="button" class="chip chip--aktiv" data-kat="${id}" aria-pressed="true">${k.emoji} ${h(k.name)}</button>`)
+    .map(([id, k]) => `<button type="button" class="chip chip--aktiv" data-kat="${id}" aria-pressed="true"><span aria-hidden="true">${k.emoji}</span>${h(k.name.split(' ')[0])}</button>`)
     .join('');
   $('#karte-filter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-kat]');
@@ -1111,9 +1116,28 @@ schriftAnwenden();
 zeigen();
 window.__appStarted = true;
 
+/* ---------- Neue Version verfügbar ---------- */
+const startZeit = Date.now();
+if ('serviceWorker' in navigator) {
+  let schonGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (schonGeladen) return;
+    schonGeladen = true;
+    // Direkt nach dem Öffnen still neu laden, sonst freundlich fragen (kein ungeplantes Springen)
+    if (Date.now() - startZeit < 8000) { location.reload(); return; }
+    const el = $('#meldung');
+    el.innerHTML = 'Es gibt eine neue Version der App. <button type="button" class="meldung__knopf">Jetzt laden</button>';
+    el.hidden = false;
+    el.querySelector('button').addEventListener('click', () => location.reload(), { once: true });
+  });
+}
+
 /* ---------- Service Worker (Offline & "App" auf dem Startbildschirm) ---------- */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[SW]', err));
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      // Beim Zurückkehren in die App nach einer neuen Version schauen
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch((err) => console.warn('[SW]', err));
   });
 }

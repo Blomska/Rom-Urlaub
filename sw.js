@@ -13,7 +13,7 @@
  * ------------------------------------------------------------------
  */
 
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v10';
 const APP_CACHE = `rom-app-${CACHE_VERSION}`;
 const CDN_CACHE = 'rom-cdn-v1';
 const KACHEL_CACHE = 'rom-kacheln-v1';
@@ -64,7 +64,9 @@ self.addEventListener('activate', (event) => {
 async function netzZuerst(request) {
   const cache = await caches.open(APP_CACHE);
   try {
-    const antwort = await fetch(request);
+    // 'no-cache': beim Server nachfragen, ob es eine neue Version gibt (sonst hält der
+    // Browser die Dateien bis zu 10 Minuten fest und Änderungen kommen verspätet an)
+    const antwort = await fetch(request, { cache: 'no-cache' });
     if (antwort.ok) cache.put(request, antwort.clone());
     return antwort;
   } catch {

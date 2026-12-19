@@ -197,11 +197,8 @@ main > .knopf--voll { display: flex; margin: .6rem 0; }
 .kachel:active { transform: scale(.97); }
 
 /* ---------- Chips / Filter ---------- */
-.chips {
-  display: flex; gap: .5rem; overflow-x: auto; padding: .3rem .1rem .6rem;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
-}
-.chips::-webkit-scrollbar { display: none; }
+/* Umbrechen statt seitlich scrollen: so sieht man immer alle Knöpfe */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: .3rem .1rem .6rem; }
 .chip {
   flex: 0 0 auto;
   display: inline-flex; align-items: center;
@@ -211,7 +208,18 @@ main > .knopf--voll { display: flex; margin: .6rem 0; }
   font-weight: 700; font-size: .92rem; text-decoration: none; white-space: nowrap;
 }
 .chip--aktiv { background: var(--terrakotta); border-color: var(--terrakotta); color: #fff; }
-.chips--tage .chip { font-size: 1rem; }
+.chips--tage { display: grid; grid-template-columns: repeat(var(--anzahl, 3), 1fr); }
+.chips--tage .chip {
+  flex-direction: column; justify-content: center; gap: 0;
+  padding: .35rem .2rem; min-height: 3.6rem; line-height: 1.15; font-size: .95rem;
+}
+.chips--tage .chip strong { font-size: 1.05rem; }
+#karte-filter { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+#karte-filter .chip {
+  flex-direction: column; justify-content: center; min-height: 3.1rem;
+  padding: .2rem .1rem; font-size: .72rem; line-height: 1.1; border-radius: 14px;
+}
+#karte-filter .chip span { font-size: 1.05rem; }
 
 /* ---------- Plan / Zeitleiste ---------- */
 .tag-kopf { padding: .4rem .2rem .2rem; }
@@ -263,7 +271,7 @@ main > .knopf--voll { display: flex; margin: .6rem 0; }
 /* ---------- Karte ---------- */
 .karte-seite { padding: 0 1rem; }
 .karte {
-  height: calc(100dvh - 22rem - var(--safe-bottom));
+  height: calc(100dvh - 24rem - var(--safe-bottom));
   min-height: 320px;
   border-radius: var(--radius);
   box-shadow: var(--schatten);
