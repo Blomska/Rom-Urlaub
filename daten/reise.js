@@ -23,13 +23,13 @@
 export const REISE = {
   titel: 'Rom',
   untertitel: 'Euer Wochenende in der Ewigen Stadt',
-  // Begrüßung oben: "Ciao, ihr zwei!" – die App spricht beide an (Mama & Papa)
-  anrede: 'ihr zwei',
+  // Begrüßung oben: "Ciao, Martina & Jürgen!" – die App spricht beide an
+  anrede: 'Martina & Jürgen',
   // Kleine Widmung auf der Startseite (leer lassen = keine)
-  widmung: 'Ein Geschenk von Papa für Mama 💛',
+  widmung: 'Ein Geburtstagsgeschenk von Jürgen für Martina 💛',
 
-  // Geburtstag während/um die Reise: an diesem Tag gibt es eine Überraschung auf "Heute".
-  geburtstag: { name: 'Martina', datum: null },   // datum z. B. '2027-02-02'
+  // Geburtstag: an diesem Tag (jedes Jahr) gibt es eine Überraschung auf "Heute".
+  geburtstag: { name: 'Martina', datum: '01-01' },   // Format 'MM-TT'
 
   // Reisedaten im Format 'JJJJ-MM-TT'
   start: '2027-02-01',

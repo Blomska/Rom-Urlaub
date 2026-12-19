@@ -14,7 +14,7 @@
 import { REISE, KATEGORIEN, ORTE, TAGE, PACKLISTE, VORBEREITUNG, SPRACHE, WISSEN, NOTFALL } from './daten/reise.js';
 import { fotosVonTag, fotoSpeichern, fotoLoeschen, fotoVerkleinern } from './fotos.js';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 const $ = (sel, root = document) => root.querySelector(sel);
 const inhalt = $('#inhalt');
 const ortById = Object.fromEntries(ORTE.map((o) => [o.id, o]));
@@ -219,13 +219,15 @@ function seiteHeute() {
 
   // Geburtstag 🎂
   const gb = REISE.geburtstag;
-  const istGeburtstag = gb?.datum && tageZwischen(datum(gb.datum), heuteMitternacht()) === 0;
-  if (istGeburtstag) {
+  const jetzt = new Date();
+  const heuteMMTT = `${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}`;
+  if (gb?.datum && gb.datum.slice(-5) === heuteMMTT) {
     hero = `
       <div class="karte-box karte-box--geburtstag">
         <p class="geburtstag-emoji" aria-hidden="true">🎂🥂🎉</p>
         <p class="hero-text">Tanti auguri, ${h(gb.name)}!</p>
-        <p>Alles Liebe zum Geburtstag, mitten in Rom! 💛</p>
+        <p>${status.phase === 'unterwegs' ? 'Alles Liebe zum Geburtstag, mitten in Rom! 💛'
+          : 'Alles Liebe zum Geburtstag! 💛 Bald heißt es: Benvenuti a Roma!'}</p>
       </div>` + hero;
   }
 
