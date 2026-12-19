@@ -13,7 +13,8 @@ Eine Web-App, die Mama vor und während des Rom-Wochenendes (3 Tage) begleitet: 
 | Reiseziel ist **Rom**, **3 Tage** (z. B. Fr–So) | Projektname „Website Rom“, „1 Wochenende, vielleicht 3 Tage“ | `daten/reise.js` → `TAGE` |
 | Reisedatum und Hotel stehen noch nicht fest | nichts dazu bekannt | `REISE.start`, `REISE.hotel` |
 | ✅ Mama und Papa fahren, beide gut zu Fuß und gern spazieren | von Kai bestätigt | Gehzeiten mit 4,5 km/h, Plan mit Spaziergängen |
-| ✅ Die App duzt Mama | von Kai gewünscht | Texte in `app.js` |
+| ✅ Die App duzt und spricht beide an („Ciao, ihr zwei!“); die Reise ist ein Geschenk von Papa an Mama | von Kai bestätigt | `REISE.anrede`, `REISE.widmung` |
+| ✅ Hoteladresse und Telefonnummern dürfen ins öffentliche Repo | von Kai bestätigt | `REISE.hotel` |
 | Anreise per Flug nach Fiumicino | häufigster Weg | `REISE.anreise` |
 | **Karte mit OpenStreetMap statt Google-Maps-Karte**, Navigation öffnet Google Maps | Google Maps JavaScript API braucht API-Schlüssel und Kreditkarte; so ist alles kostenlos und Mama landet trotzdem in der gewohnten Google-Maps-App | `app.js` → Karte |
 | Speicherung nur auf Mamas Handy | einfach, kein Konto nötig | später Firebase (siehe unten) |
@@ -67,7 +68,7 @@ Der Vatikan liegt mit Absicht auf Tag 2: Die Vatikanischen Museen sind sonntags 
 ## Offene Fragen an Kai
 
 1. Wann genau und von welchem Flughafen? Mit Hotel schon gebucht?
-2. Wer fährt mit (nur Mama und du, oder mehr)?
+2. ✅ Beantwortet: nur Mama und Papa.
 3. Hat Mama Lieblingsessen oder Dinge, die sie nicht mag/verträgt?
 4. ✅ Beantwortet: beide gut zu Fuß.
 5. Soll die App für alle Mitreisenden synchron sein (Firebase) oder reicht Mamas Handy?

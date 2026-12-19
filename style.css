@@ -151,6 +151,7 @@ main:focus { outline: none; }
   margin: 0; color: var(--terrakotta);
 }
 .hero-oben { margin: 0; font-weight: 700; color: var(--terrakotta); text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+.widmung { margin: .7rem 0 0; font-family: var(--schrift-titel); font-style: italic; color: var(--terrakotta-dunkel); }
 .hero-text { font-family: var(--schrift-titel); font-size: 1.5rem; font-weight: 600; margin: .2rem 0; }
 
 /* Fortschrittsbalken */

@@ -23,8 +23,10 @@
 export const REISE = {
   titel: 'Rom',
   untertitel: 'Euer Wochenende in der Ewigen Stadt',
-  // Wie soll die App Mama begrüßen?
-  anrede: 'Mama',
+  // Begrüßung oben: "Ciao, ihr zwei!" – die App spricht beide an (Mama & Papa)
+  anrede: 'ihr zwei',
+  // Kleine Widmung auf der Startseite (leer lassen = keine)
+  widmung: 'Ein Geschenk von Papa für Mama 💛',
 
   // Reisedaten im Format 'JJJJ-MM-TT'. Solange null: App zeigt "Tag 1, 2, 3" ohne Datum.
   start: null,          // z. B. '2027-04-16'
@@ -406,14 +408,14 @@ export const SPRACHE = [
     { de: 'Ein Glas Rotwein / Weißwein', it: 'Un bicchiere di vino rosso / bianco', aus: 'un bik-kje-re di wi-no ros-so / bjan-ko' },
     { de: 'Wasser still / mit Kohlensäure', it: 'Acqua naturale / frizzante', aus: 'ak-kwa na-tu-ra-le / frit-tsan-te' },
     { de: 'Es war köstlich!', it: 'Era buonissimo!', aus: 'e-ra bwo-nis-si-mo' },
-    { de: 'Ich bin allergisch gegen …', it: 'Sono allergica a …', aus: 'so-no al-ler-dschi-ka a' }
+    { de: 'Ich bin allergisch gegen … (Mann / Frau)', it: 'Sono allergico / allergica a …', aus: 'so-no al-ler-dschi-ko / -ka a' }
   ]},
   { gruppe: 'Unterwegs', saetze: [
     { de: 'Wo ist …?', it: 'Dov\'è …?', aus: 'do-we' },
     { de: 'Wo ist die Toilette?', it: 'Dov\'è il bagno?', aus: 'do-we il ban-jo' },
     { de: 'Wie viel kostet das?', it: 'Quanto costa?', aus: 'kwan-to kos-ta' },
-    { de: 'Bringen Sie mich bitte zu dieser Adresse', it: 'Mi porti a questo indirizzo, per favore', aus: 'mi por-ti a kwes-to in-di-rit-tso' },
-    { de: 'Ich habe mich verlaufen', it: 'Mi sono persa', aus: 'mi so-no per-sa' }
+    { de: 'Bringen Sie uns bitte zu dieser Adresse', it: 'Ci porti a questo indirizzo, per favore', aus: 'tschi por-ti a kwes-to in-di-rit-tso' },
+    { de: 'Wir haben uns verlaufen', it: 'Ci siamo persi', aus: 'tschi sja-mo per-si' }
   ]},
   { gruppe: 'Im Notfall', saetze: [
     { de: 'Hilfe!', it: 'Aiuto!', aus: 'a-ju-to' },
