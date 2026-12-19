@@ -54,6 +54,7 @@ export const REISE = {
   // Wen im Notfall anrufen? (tel im internationalen Format)
   kontakte: [
     // { name: 'Kai', tel: '+49 170 0000000' },
+    { name: 'Kai', tel: '+49 1573 8425528' },
   ],
 
   wetterOrt: { lat: 41.8986, lng: 12.4769 },
