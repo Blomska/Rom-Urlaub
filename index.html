@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rom – unsere Reise</title>
+  <meta name="description" content="Reisebegleiter für unser Rom-Wochenende: Tagesplan, Karte, Restaurants, schönste Orte und Packliste.">
+  <meta name="theme-color" content="#B5482F">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rom">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap">
+
+  <!-- Karte: Leaflet + OpenStreetMap (kostenlos, ohne API-Schlüssel) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <header class="kopf" id="kopf">
+      <div class="kopf__deko" aria-hidden="true"></div>
+      <p class="kopf__gruss" id="kopf-gruss">Ciao!</p>
+      <h1 class="kopf__titel" id="kopf-titel">Rom</h1>
+      <p class="kopf__unter" id="kopf-unter"></p>
+    </header>
+
+    <main id="inhalt" tabindex="-1" aria-live="polite"></main>
+
+    <!-- Die Karte bleibt dauerhaft im Dokument, damit sie nicht bei jedem Wechsel neu lädt -->
+    <section class="karte-seite" id="karte-seite" hidden aria-label="Karte">
+      <div class="chips" id="karte-filter" role="group" aria-label="Was soll die Karte zeigen?"></div>
+      <div class="karte" id="karte"></div>
+      <div class="karte-knoepfe">
+        <button class="knopf knopf--hell" id="karte-ich" type="button">📍 Wo bin ich?</button>
+        <button class="knopf knopf--hell" id="karte-alle" type="button">🔎 Alles zeigen</button>
+      </div>
+      <p class="klein" id="karte-hinweis">Tippen Sie auf eine Markierung für Infos und den Weg dorthin.</p>
+    </section>
+
+    <nav class="leiste" aria-label="Hauptmenü">
+      <a class="leiste__punkt" href="#heute" data-seite="heute"><span aria-hidden="true">☀️</span>Heute</a>
+      <a class="leiste__punkt" href="#plan" data-seite="plan"><span aria-hidden="true">🗓️</span>Plan</a>
+      <a class="leiste__punkt" href="#karte" data-seite="karte"><span aria-hidden="true">🗺️</span>Karte</a>
+      <a class="leiste__punkt" href="#orte" data-seite="orte"><span aria-hidden="true">🍝</span>Orte</a>
+      <a class="leiste__punkt" href="#koffer" data-seite="koffer"><span aria-hidden="true">🧳</span>Koffer</a>
+    </nav>
+  </div>
+
+  <div class="meldung" id="meldung" role="status" hidden></div>
+
+  <noscript>
+    <p style="padding:24px;font-size:20px">Bitte JavaScript einschalten, dann funktioniert die Reise-App.</p>
+  </noscript>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

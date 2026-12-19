@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "name": "rom-reise-mama", "scripts": { "start": "npx --yes serve -l 8080 .", "pruefen": "node scripts/pruefen.mjs ." } }

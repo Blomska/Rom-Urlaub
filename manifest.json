@@ -1,0 +1,26 @@
+{
+  "name": "Rom – unsere Reise",
+  "short_name": "Rom",
+  "description": "Reisebegleiter für unser Rom-Wochenende: Tagesplan, Karte, Restaurants, schönste Orte und Packliste.",
+  "lang": "de",
+  "dir": "ltr",
+  "start_url": "./#heute",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF6EE",
+  "theme_color": "#B5482F",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tagesplan", "url": "./#plan" },
+    { "name": "Karte", "url": "./#karte" },
+    { "name": "Packliste", "url": "./#koffer" }
+  ]
+}

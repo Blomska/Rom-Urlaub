@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C8553A"/>
+      <stop offset="1" stop-color="#8F3520"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#himmel)"/>
+  <circle cx="256" cy="250" r="118" fill="#F2B54F"/>
+  <!-- Kuppel mit Laterne -->
+  <path fill="#FBF6EE" d="M120 400 V372 H146 V346 c0-62 50-112 110-112 s110 50 110 112 v26 h26 v28 z"/>
+  <rect x="246" y="196" width="20" height="40" rx="4" fill="#FBF6EE"/>
+  <circle cx="256" cy="188" r="10" fill="#FBF6EE"/>
+  <!-- Bögen -->
+  <path fill="#8F3520" d="M172 400 v-30 a14 14 0 0 1 28 0 v30z M214 400 v-30 a14 14 0 0 1 28 0 v30z M270 400 v-30 a14 14 0 0 1 28 0 v30z M312 400 v-30 a14 14 0 0 1 28 0 v30z"/>
+  <rect x="96" y="400" width="320" height="18" rx="6" fill="#FBF6EE"/>
+</svg>

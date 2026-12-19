@@ -1,0 +1,932 @@
+/**
+ * app.js – Rom-Reise-App
+ * ------------------------------------------------------------------
+ * Reines JavaScript ohne Build-Schritt. Inhalte kommen aus daten/reise.js.
+ * Alles, was Mama in der App ändert (Abhaken, Packliste, Tagebuch,
+ * Favoriten, Schriftgröße), wird im Browser gespeichert (localStorage).
+ *
+ * Seiten (über die Adresse nach dem #):
+ *   #heute  #plan/1  #karte/kolosseum  #orte/essen  #koffer
+ *   #sprache  #wissen  #hilfe  #tagebuch  #einstellungen
+ * ------------------------------------------------------------------
+ */
+
+import { REISE, KATEGORIEN, ORTE, TAGE, PACKLISTE, SPRACHE, WISSEN, NOTFALL } from './daten/reise.js';
+
+const APP_VERSION = '0.1.0';
+const $ = (sel, root = document) => root.querySelector(sel);
+const inhalt = $('#inhalt');
+const ortById = Object.fromEntries(ORTE.map((o) => [o.id, o]));
+
+/* ================================================================
+   Speicher (localStorage, mit Schutz falls der Browser blockiert)
+   ================================================================ */
+const speicher = {
+  lesen(key, standard) {
+    try {
+      const wert = localStorage.getItem('rom:' + key);
+      return wert === null ? standard : JSON.parse(wert);
+    } catch { return standard; }
+  },
+  schreiben(key, wert) {
+    try { localStorage.setItem('rom:' + key, JSON.stringify(wert)); } catch { /* voll oder gesperrt */ }
+  },
+  loeschenAlles() {
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('rom:')).forEach((k) => localStorage.removeItem(k));
+    } catch { /* egal */ }
+  }
+};
+
+/* ================================================================
+   Hilfsfunktionen
+   ================================================================ */
+
+/** HTML-sicher machen (für alles, was in Templates landet). */
+function h(text) {
+  return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function meldung(text) {
+  const el = $('#meldung');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(meldung.t);
+  meldung.t = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+/** 'JJJJ-MM-TT' → Date um Mitternacht (lokal). */
+function datum(str) {
+  if (!str) return null;
+  const [j, m, t] = str.split('-').map(Number);
+  return new Date(j, m - 1, t);
+}
+const heuteMitternacht = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const tageZwischen = (a, b) => Math.round((b - a) / 86400000);
+
+function tagDatum(index) {
+  const start = datum(REISE.start);
+  if (!start) return null;
+  const d = new Date(start);
+  d.setDate(d.getDate() + index);
+  return d;
+}
+function tagName(index, lang = false) {
+  const d = tagDatum(index);
+  if (!d) return `Tag ${index + 1}`;
+  return d.toLocaleDateString('de-DE', lang
+    ? { weekday: 'long', day: 'numeric', month: 'long' }
+    : { weekday: 'short', day: 'numeric', month: 'numeric' });
+}
+
+/** Welcher Reisetag ist heute? -1 = vorher, TAGE.length = danach, null = kein Datum. */
+function reiseStatus() {
+  const start = datum(REISE.start);
+  if (!start) return { phase: 'ohneDatum' };
+  const diff = tageZwischen(start, heuteMitternacht());
+  if (diff < 0) return { phase: 'vorher', nochTage: -diff };
+  if (diff >= TAGE.length) return { phase: 'danach' };
+  return { phase: 'unterwegs', tag: diff };
+}
+
+/** Luftlinie in Metern. */
+function distanz(a, b) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+/** Gehzeit grob geschätzt: Luftlinie × 1,3 (Umwege), 4 km/h gemütlich. */
+function gehzeit(meter) {
+  const min = Math.max(1, Math.round((meter * 1.3) / (4000 / 60)));
+  return min < 60 ? `${min} Min.` : `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
+}
+function entfernungText(meter) {
+  return meter < 1000 ? `${Math.round(meter / 10) * 10} m` : `${(meter / 1000).toFixed(1).replace('.', ',')} km`;
+}
+
+const mapsSuche = (ort) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ort.name}, Roma`)}`;
+const mapsWeg = (ort) => `https://www.google.com/maps/dir/?api=1&destination=${ort.lat},${ort.lng}&travelmode=walking`;
+
+const hatHotel = () => Boolean(REISE.hotel?.name);
+const hotelOrt = () => (hatHotel() && REISE.hotel.lat != null)
+  ? { id: 'hotel', kat: 'hotel', name: REISE.hotel.name, lat: REISE.hotel.lat, lng: REISE.hotel.lng, text: REISE.hotel.adresse, tipp: REISE.hotel.notiz }
+  : null;
+
+/* ---------- Standort (nur auf Knopfdruck, mit Erklärung) ---------- */
+let position = null;
+function standortHolen() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error('Ihr Gerät kann den Standort nicht bestimmen.')); return; }
+    navigator.geolocation.getCurrentPosition(
+      (p) => { position = { lat: p.coords.latitude, lng: p.coords.longitude }; resolve(position); },
+      () => reject(new Error('Standort nicht verfügbar. Bitte in den Einstellungen erlauben.')),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+    );
+  });
+}
+
+/* ================================================================
+   Schriftgröße
+   ================================================================ */
+const SCHRIFTEN = [
+  { id: 'normal', name: 'Normal' },
+  { id: 'gross', name: 'Groß' },
+  { id: 'sehrgross', name: 'Sehr groß' }
+];
+function schriftAnwenden() {
+  document.documentElement.dataset.schrift = speicher.lesen('schrift', 'gross');
+}
+
+/* ================================================================
+   Kopfzeile
+   ================================================================ */
+function begruessung() {
+  const std = new Date().getHours();
+  if (std < 11) return 'Buongiorno';
+  if (std < 18) return 'Ciao';
+  return 'Buonasera';
+}
+function kopfAktualisieren(seite) {
+  $('#kopf-gruss').textContent = `${begruessung()}, ${REISE.anrede}!`;
+  const titel = {
+    heute: REISE.titel, plan: 'Unser Plan', karte: 'Karte', orte: 'Schöne Orte', koffer: 'Mein Koffer',
+    sprache: 'Italienisch', wissen: 'Gut zu wissen', hilfe: 'Hilfe & Notfall', tagebuch: 'Reisetagebuch',
+    einstellungen: 'Einstellungen'
+  }[seite] || REISE.titel;
+  $('#kopf-titel').textContent = titel;
+  $('#kopf-unter').textContent = seite === 'heute' ? REISE.untertitel : '';
+  document.title = `${titel} – Rom`;
+}
+
+/* ================================================================
+   Seite: HEUTE
+   ================================================================ */
+const KACHELN = [
+  { href: '#sprache', emoji: '🗣️', text: 'Italienisch' },
+  { href: '#hilfe', emoji: '🆘', text: 'Hilfe & Notfall' },
+  { href: '#wissen', emoji: '💡', text: 'Gut zu wissen' },
+  { href: '#tagebuch', emoji: '📔', text: 'Tagebuch' },
+  { href: '#muenze', emoji: '🪙', text: 'Münze werfen' },
+  { href: '#einstellungen', emoji: '⚙️', text: 'Einstellungen' }
+];
+
+function seiteHeute() {
+  const status = reiseStatus();
+  let hero = '';
+
+  if (status.phase === 'vorher') {
+    hero = `
+      <div class="karte-box karte-box--hero">
+        <p class="gross-zahl">${status.nochTage}</p>
+        <p class="hero-text">${status.nochTage === 1 ? 'Morgen geht es los!' : 'Tage bis Rom'}</p>
+        <p class="klein">Los geht's am ${h(tagName(0, true))}</p>
+      </div>`;
+  } else if (status.phase === 'unterwegs') {
+    const tag = TAGE[status.tag];
+    const naechster = naechsterPunkt(status.tag);
+    hero = `
+      <div class="karte-box karte-box--hero">
+        <p class="hero-oben">Tag ${status.tag + 1} von ${TAGE.length}</p>
+        <p class="hero-text">${h(tag.titel)}</p>
+        <p class="klein">${h(tag.motto)}</p>
+      </div>
+      ${naechster ? `
+      <h2 class="abschnitt">Als Nächstes</h2>
+      ${punktKarte(status.tag, naechster.index, naechster.punkt, null)}` : ''}
+      <a class="knopf knopf--voll" href="#plan/${status.tag + 1}">Ganzen Tag ansehen</a>`;
+  } else if (status.phase === 'danach') {
+    hero = `
+      <div class="karte-box karte-box--hero">
+        <p class="hero-text">Schön war's! 💛</p>
+        <p class="klein">Im Tagebuch stehen Ihre Erinnerungen.</p>
+        <a class="knopf knopf--voll" href="#tagebuch">📔 Tagebuch öffnen</a>
+      </div>`;
+  } else {
+    hero = `
+      <div class="karte-box karte-box--hero">
+        <p class="hero-oben">${TAGE.length} Tage</p>
+        <p class="hero-text">Rom, wir kommen!</p>
+        <p class="klein">Sobald das Reisedatum feststeht, zählt hier ein Countdown die Tage.</p>
+      </div>`;
+  }
+
+  // Koffer-Fortschritt
+  const k = kofferStand();
+  const kofferBox = status.phase !== 'danach' ? `
+    <a class="karte-box karte-box--link" href="#koffer">
+      <span class="box-emoji" aria-hidden="true">🧳</span>
+      <span class="box-inhalt">
+        <strong>Koffer: ${k.erledigt} von ${k.gesamt} gepackt</strong>
+        <span class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${k.gesamt}" aria-valuenow="${k.erledigt}"><span style="width:${k.gesamt ? (k.erledigt / k.gesamt) * 100 : 0}%"></span></span>
+      </span>
+    </a>` : '';
+
+  // Hotel & Anreise
+  const hotel = hatHotel() ? `
+    <div class="karte-box">
+      <h3 class="box-titel">🏨 ${h(REISE.hotel.name)}</h3>
+      <p>${h(REISE.hotel.adresse)}</p>
+      ${REISE.hotel.checkin ? `<p class="klein">Check-in ${h(REISE.hotel.checkin)} · Check-out ${h(REISE.hotel.checkout)}</p>` : ''}
+      <div class="knopf-reihe">
+        ${REISE.hotel.telefon ? `<a class="knopf knopf--hell" href="tel:${h(REISE.hotel.telefon.replace(/\s/g, ''))}">📞 Anrufen</a>` : ''}
+        ${hotelOrt() ? `<a class="knopf knopf--hell" href="${mapsWeg(hotelOrt())}" target="_blank" rel="noopener">🧭 Weg zum Hotel</a>` : ''}
+      </div>
+    </div>` : `
+    <div class="karte-box karte-box--hinweis">
+      <p>🏨 <strong>Das Hotel ist noch nicht eingetragen.</strong></p>
+      <p class="klein">Kommt in <code>daten/reise.js</code>, sobald es gebucht ist.</p>
+    </div>`;
+
+  const anreise = (REISE.anreise.hin || REISE.anreise.zurueck) ? `
+    <div class="karte-box">
+      <h3 class="box-titel">✈️ Anreise</h3>
+      ${REISE.anreise.hin ? `<p><strong>Hin:</strong> ${h(REISE.anreise.hin)}</p>` : ''}
+      ${REISE.anreise.zurueck ? `<p><strong>Zurück:</strong> ${h(REISE.anreise.zurueck)}</p>` : ''}
+      <p class="klein">${h(REISE.anreise.flughafenTransfer)}</p>
+    </div>` : '';
+
+  inhalt.innerHTML = `
+    ${hero}
+    <h2 class="abschnitt">Wetter in Rom</h2>
+    <div class="karte-box wetter" id="wetter"><p class="klein">Wetter wird geladen …</p></div>
+    ${kofferBox}
+    ${hotel}
+    ${anreise}
+    <h2 class="abschnitt">Noch mehr</h2>
+    <div class="kacheln">
+      ${KACHELN.map((k) => `<a class="kachel" href="${k.href}"><span aria-hidden="true">${k.emoji}</span>${h(k.text)}</a>`).join('')}
+    </div>
+    <p class="fuss">Version ${APP_VERSION} · mit 💛 gemacht</p>
+  `;
+  wetterLaden();
+}
+
+/** Nächster noch nicht erledigter Punkt des Tages (nach Uhrzeit). */
+function naechsterPunkt(tagIndex) {
+  const erledigt = new Set(speicher.lesen('erledigt', []));
+  const jetzt = new Date();
+  const minJetzt = jetzt.getHours() * 60 + jetzt.getMinutes();
+  const punkte = TAGE[tagIndex].punkte.map((punkt, index) => ({ punkt, index }))
+    .filter(({ index }) => !erledigt.has(`${tagIndex}-${index}`));
+  const mitZeit = punkte.find(({ punkt }) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(punkt.zeit);
+    return m && Number(m[1]) * 60 + Number(m[2]) >= minJetzt - 30;
+  });
+  return mitZeit || punkte[0] || null;
+}
+
+/* ---------- Wetter (Open-Meteo, kostenlos, ohne Schlüssel) ---------- */
+const WETTER = {
+  0: ['☀️', 'sonnig'], 1: ['🌤️', 'überwiegend sonnig'], 2: ['⛅', 'teils bewölkt'], 3: ['☁️', 'bewölkt'],
+  45: ['🌫️', 'Nebel'], 48: ['🌫️', 'Nebel'], 51: ['🌦️', 'Nieselregen'], 53: ['🌦️', 'Nieselregen'], 55: ['🌦️', 'Nieselregen'],
+  61: ['🌧️', 'leichter Regen'], 63: ['🌧️', 'Regen'], 65: ['🌧️', 'starker Regen'], 71: ['🌨️', 'Schnee'], 73: ['🌨️', 'Schnee'],
+  75: ['🌨️', 'Schnee'], 80: ['🌦️', 'Schauer'], 81: ['🌧️', 'Schauer'], 82: ['⛈️', 'heftige Schauer'], 95: ['⛈️', 'Gewitter'],
+  96: ['⛈️', 'Gewitter'], 99: ['⛈️', 'Gewitter']
+};
+const wetterInfo = (code) => WETTER[code] || ['🌡️', ''];
+
+async function wetterLaden() {
+  const box = $('#wetter');
+  if (!box) return;
+  let daten = speicher.lesen('wetter', null);
+  if (!daten || Date.now() - daten.zeit > 60 * 60 * 1000) {
+    try {
+      const { lat, lng } = REISE.wetterOrt;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}`
+        + '&current=temperature_2m,weather_code'
+        + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+        + `&timezone=${encodeURIComponent(REISE.zeitzone)}&forecast_days=7`;
+      const antwort = await fetch(url);
+      if (!antwort.ok) throw new Error(String(antwort.status));
+      daten = { zeit: Date.now(), wert: await antwort.json() };
+      speicher.schreiben('wetter', daten);
+    } catch {
+      if (!daten) { box.innerHTML = '<p class="klein">Wetter gerade nicht verfügbar (kein Internet?).</p>'; return; }
+    }
+  }
+  if (!$('#wetter')) return; // Seite inzwischen gewechselt
+  const w = daten.wert;
+  const [emoji, text] = wetterInfo(w.current?.weather_code);
+  const tage = w.daily.time.slice(0, 4).map((t, i) => {
+    const [e] = wetterInfo(w.daily.weather_code[i]);
+    const name = i === 0 ? 'Heute' : new Date(t + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short' });
+    return `<li><span class="klein">${h(name)}</span><span class="wetter-emoji" aria-hidden="true">${e}</span>
+      <span>${Math.round(w.daily.temperature_2m_max[i])}°<span class="leise"> / ${Math.round(w.daily.temperature_2m_min[i])}°</span></span>
+      <span class="klein">💧 ${w.daily.precipitation_probability_max[i] ?? '–'} %</span></li>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="wetter-jetzt"><span class="wetter-gross" aria-hidden="true">${emoji}</span>
+      <span><strong class="wetter-temp">${Math.round(w.current?.temperature_2m)}°C</strong><br>${h(text)} · jetzt in Rom</span></div>
+    <ul class="wetter-tage">${tage}</ul>
+    ${reiseStatus().phase === 'vorher' && reiseStatus().nochTage > 7 ? '<p class="klein">Die Vorhersage für die Reisetage gibt es etwa eine Woche vorher.</p>' : ''}`;
+}
+
+/* ---------- Münze in den Trevi-Brunnen (kleiner Spaß) ---------- */
+function seiteMuenze() {
+  inhalt.innerHTML = `
+    <div class="karte-box muenze-box">
+      <p>Mit dem Rücken zum Brunnen stellen, die Münze mit der rechten Hand über die linke Schulter werfen …</p>
+      <div class="brunnen" aria-hidden="true">⛲<span class="muenze" id="muenze">🪙</span></div>
+      <button class="knopf knopf--voll" id="werfen" type="button">Münze werfen!</button>
+      <p class="hero-text" id="muenze-text" aria-live="polite"></p>
+    </div>
+    <a class="knopf knopf--hell" href="#heute">← Zurück</a>`;
+  $('#werfen').addEventListener('click', () => {
+    const m = $('#muenze');
+    m.classList.remove('fliegt'); void m.offsetWidth; m.classList.add('fliegt');
+    const anzahl = speicher.lesen('muenzen', 0) + 1;
+    speicher.schreiben('muenzen', anzahl);
+    setTimeout(() => {
+      $('#muenze-text').textContent = anzahl === 1
+        ? 'Platsch! Jetzt kommen Sie ganz sicher wieder nach Rom. 💛'
+        : `${anzahl} Münzen! Der Legende nach: 2 = eine neue Liebe, 3 = eine Hochzeit in Rom 😉`;
+      if (navigator.vibrate) navigator.vibrate(60);
+    }, 900);
+  });
+}
+
+/* ================================================================
+   Seite: PLAN
+   ================================================================ */
+const ART_EMOJI = { essen: '🍽️', pause: '☕', weg: '🚶‍♀️', programm: '📍' };
+
+function punktKarte(tagIndex, index, punkt, vorher) {
+  const ort = punkt.ort ? ortById[punkt.ort] : null;
+  const key = `${tagIndex}-${index}`;
+  const erledigt = new Set(speicher.lesen('erledigt', [])).has(key);
+  const weg = (vorher && ort && vorher.lat != null)
+    ? `<p class="weg">🚶‍♀️ ca. ${gehzeit(distanz(vorher, ort))} zu Fuß</p>` : '';
+  return `
+    ${weg}
+    <article class="punkt ${erledigt ? 'punkt--erledigt' : ''}" data-key="${key}">
+      <div class="punkt__zeit">${h(punkt.zeit)}</div>
+      <div class="punkt__inhalt">
+        <h3 class="punkt__titel"><span aria-hidden="true">${ART_EMOJI[punkt.art || 'programm']}</span> ${h(punkt.titel)}</h3>
+        ${ort ? `<p class="punkt__ort">${h(ort.name)}${ort.preis ? ` · ${h(ort.preis)}` : ''}</p>` : ''}
+        <p>${h(punkt.text)}</p>
+        ${ort?.tipp ? `<p class="tipp">💡 ${h(ort.tipp)}</p>` : ''}
+        <div class="knopf-reihe">
+          <button class="knopf ${erledigt ? 'knopf--voll' : 'knopf--hell'}" type="button" data-aktion="erledigt" data-key="${key}" aria-pressed="${erledigt}">
+            ${erledigt ? '✓ Erledigt' : '○ Abhaken'}</button>
+          ${ort ? `<a class="knopf knopf--hell" href="#karte/${ort.id}">🗺️ Karte</a>
+          <a class="knopf knopf--hell" href="${mapsWeg(ort)}" target="_blank" rel="noopener">🧭 Weg</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+}
+
+function seitePlan(param) {
+  const status = reiseStatus();
+  let tagIndex = Number(param) - 1;
+  if (!(tagIndex >= 0 && tagIndex < TAGE.length)) tagIndex = status.phase === 'unterwegs' ? status.tag : 0;
+  const tag = TAGE[tagIndex];
+
+  let vorher = hotelOrt();
+  const punkte = tag.punkte.map((p, i) => {
+    const html = punktKarte(tagIndex, i, p, vorher);
+    if (p.ort) vorher = ortById[p.ort];
+    return html;
+  }).join('');
+
+  inhalt.innerHTML = `
+    <div class="chips chips--tage" role="tablist">
+      ${TAGE.map((_, i) => `<a class="chip ${i === tagIndex ? 'chip--aktiv' : ''}" role="tab" aria-selected="${i === tagIndex}"
+        href="#plan/${i + 1}">${h(tagName(i))}</a>`).join('')}
+    </div>
+    <div class="tag-kopf">
+      <h2 class="tag-titel">${h(tag.titel)}</h2>
+      <p class="tag-motto">${h(tag.motto)}</p>
+    </div>
+    <div class="zeitleiste">${punkte}</div>
+    <a class="knopf knopf--hell knopf--voll-breit" href="#karte/tag${tagIndex + 1}">🗺️ Diesen Tag auf der Karte zeigen</a>
+    <p class="klein mitte">Die Uhrzeiten sind nur Vorschläge. Pausen sind wichtiger als Programm! 😊</p>`;
+}
+
+/** Klicks auf "Abhaken" (auf Heute und Plan). */
+inhalt.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-aktion="erledigt"]');
+  if (!btn) return;
+  const key = btn.dataset.key;
+  const set = new Set(speicher.lesen('erledigt', []));
+  if (set.has(key)) set.delete(key); else set.add(key);
+  speicher.schreiben('erledigt', [...set]);
+  if (set.has(key)) meldung('Schön! ✓');
+  zeigen();
+});
+
+/* ================================================================
+   Seite: KARTE (Leaflet + OpenStreetMap)
+   ================================================================ */
+let karte = null;
+let markerSchicht = null;
+const markerById = {};
+let kartenFilter = new Set(Object.keys(KATEGORIEN));
+let ichMarker = null;
+
+function markerIcon(kat, nummer) {
+  const k = KATEGORIEN[kat];
+  return L.divIcon({
+    className: 'pin-wrap',
+    html: `<span class="pin" style="--farbe:${k.farbe}"><b>${nummer ?? k.emoji}</b></span>`,
+    iconSize: [40, 40], iconAnchor: [20, 38], popupAnchor: [0, -34]
+  });
+}
+
+const POPUP_OPT = { autoPanPaddingTopLeft: [50, 20], autoPanPaddingBottomRight: [20, 20], maxWidth: 280 };
+
+function popupHtml(ort) {
+  return `<div class="popup">
+    <strong>${h(ort.name)}</strong>
+    ${ort.preis ? `<div class="klein">${h(ort.preis)}${ort.dauer ? ` · ${h(ort.dauer)}` : ''}</div>` : ''}
+    <p>${h(ort.text)}</p>
+    <div class="knopf-reihe">
+      <a class="knopf knopf--voll knopf--klein" href="${mapsWeg(ort)}" target="_blank" rel="noopener">🧭 Weg</a>
+      <a class="knopf knopf--hell knopf--klein" href="${mapsSuche(ort)}" target="_blank" rel="noopener">Google Maps</a>
+    </div></div>`;
+}
+
+function karteVorbereiten() {
+  if (karte) return true;
+  if (!window.L) return false;
+  karte = L.map('karte', { zoomControl: true, tap: true }).setView([41.8986, 12.4769], 14);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(karte);
+  markerSchicht = L.layerGroup().addTo(karte);
+
+  $('#karte-filter').innerHTML = Object.entries(KATEGORIEN)
+    .filter(([id]) => id !== 'hotel' || hotelOrt())
+    .map(([id, k]) => `<button type="button" class="chip chip--aktiv" data-kat="${id}" aria-pressed="true">${k.emoji} ${h(k.name)}</button>`)
+    .join('');
+  $('#karte-filter').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kat]');
+    if (!b) return;
+    const kat = b.dataset.kat;
+    if (kartenFilter.has(kat)) kartenFilter.delete(kat); else kartenFilter.add(kat);
+    b.classList.toggle('chip--aktiv', kartenFilter.has(kat));
+    b.setAttribute('aria-pressed', kartenFilter.has(kat));
+    if (location.hash.startsWith('#karte/tag')) { history.replaceState(null, '', '#karte'); }
+    markerZeichnen();
+  });
+  $('#karte-alle').addEventListener('click', () => {
+    kartenFilter = new Set(Object.keys(KATEGORIEN));
+    document.querySelectorAll('#karte-filter .chip').forEach((c) => { c.classList.add('chip--aktiv'); c.setAttribute('aria-pressed', 'true'); });
+    history.replaceState(null, '', '#karte');
+    markerZeichnen(); allesZeigen();
+  });
+  $('#karte-ich').addEventListener('click', async () => {
+    try {
+      const pos = await standortHolen();
+      if (ichMarker) ichMarker.remove();
+      ichMarker = L.circleMarker([pos.lat, pos.lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#2F6690', fillOpacity: 1 })
+        .addTo(karte).bindPopup('Hier sind Sie gerade.');
+      karte.setView([pos.lat, pos.lng], 16);
+    } catch (err) { meldung(err.message); }
+  });
+  return true;
+}
+
+function alleOrte() { return hotelOrt() ? [...ORTE, hotelOrt()] : ORTE; }
+
+/** Zeichnet Marker. tagIndex gesetzt → nur die Orte dieses Tages, nummeriert und mit Linie. */
+function markerZeichnen(tagIndex = null) {
+  markerSchicht.clearLayers();
+  Object.keys(markerById).forEach((k) => delete markerById[k]);
+  if (tagIndex !== null) {
+    const orte = TAGE[tagIndex].punkte.map((p) => p.ort && ortById[p.ort]).filter(Boolean);
+    orte.forEach((ort, i) => {
+      markerById[ort.id] = L.marker([ort.lat, ort.lng], { icon: markerIcon(ort.kat, i + 1) })
+        .bindPopup(popupHtml(ort), POPUP_OPT).addTo(markerSchicht);
+    });
+    L.polyline(orte.map((o) => [o.lat, o.lng]), { color: '#B5482F', weight: 4, opacity: .6, dashArray: '8 8' }).addTo(markerSchicht);
+    return orte;
+  }
+  const orte = alleOrte().filter((o) => kartenFilter.has(o.kat));
+  orte.forEach((ort) => {
+    markerById[ort.id] = L.marker([ort.lat, ort.lng], { icon: markerIcon(ort.kat) })
+      .bindPopup(popupHtml(ort), POPUP_OPT).addTo(markerSchicht);
+  });
+  return orte;
+}
+function allesZeigen(orte = alleOrte()) {
+  if (orte.length) karte.fitBounds(L.latLngBounds(orte.map((o) => [o.lat, o.lng])), { padding: [30, 30] });
+}
+
+function seiteKarte(param) {
+  if (!karteVorbereiten()) {
+    // Leaflet noch nicht geladen (langsames Netz) → kurz warten
+    $('#karte').innerHTML = '<p class="klein" style="padding:20px">Karte wird geladen …</p>';
+    setTimeout(() => { if (location.hash.startsWith('#karte')) zeigen(); }, 500);
+    return;
+  }
+  setTimeout(() => {
+    karte.invalidateSize();
+    const tagMatch = /^tag(\d)$/.exec(param || '');
+    if (tagMatch) {
+      const idx = Number(tagMatch[1]) - 1;
+      allesZeigen(markerZeichnen(idx));
+      $('#karte-hinweis').textContent = `Tag ${idx + 1}: Die Zahlen zeigen die Reihenfolge.`;
+      return;
+    }
+    $('#karte-hinweis').textContent = 'Tippen Sie auf eine Markierung für Infos und den Weg dorthin.';
+    markerZeichnen();
+    const ort = param && (ortById[param] || (param === 'hotel' && hotelOrt()));
+    if (ort) {
+      if (!markerById[ort.id]) { kartenFilter.add(ort.kat); markerZeichnen(); }
+      karte.setView([ort.lat, ort.lng], 17);
+      markerById[ort.id]?.openPopup();
+    } else if (!seiteKarte.schonGezeigt) {
+      allesZeigen();
+    }
+    seiteKarte.schonGezeigt = true;
+  }, 30);
+}
+
+/* ================================================================
+   Seite: ORTE
+   ================================================================ */
+function seiteOrte(param) {
+  const favoriten = new Set(speicher.lesen('favoriten', []));
+  const filter = param || 'alle';
+  const filterListe = [
+    ['alle', '✨ Alle'],
+    ...Object.entries(KATEGORIEN).filter(([id]) => id !== 'hotel').map(([id, k]) => [id, `${k.emoji} ${k.name}`]),
+    ['favoriten', '❤️ Gemerkt']
+  ];
+  let orte = ORTE.filter((o) => filter === 'alle' || (filter === 'favoriten' ? favoriten.has(o.id) : o.kat === filter));
+  if (position) orte = [...orte].sort((a, b) => distanz(position, a) - distanz(position, b));
+
+  inhalt.innerHTML = `
+    <div class="chips">
+      ${filterListe.map(([id, name]) => `<a class="chip ${id === filter ? 'chip--aktiv' : ''}" href="#orte/${id}">${h(name)}</a>`).join('')}
+    </div>
+    <button class="knopf knopf--hell knopf--voll-breit" type="button" id="orte-naehe">
+      📍 ${position ? 'Entfernungen aktualisieren' : 'Was ist in meiner Nähe?'}</button>
+    ${orte.length ? '' : `<p class="karte-box karte-box--hinweis">${filter === 'favoriten'
+      ? 'Noch nichts gemerkt. Tippen Sie bei einem Ort auf ♡, dann erscheint er hier.' : 'Hier ist noch nichts eingetragen.'}</p>`}
+    ${orte.map((o) => ortKarte(o, favoriten.has(o.id))).join('')}
+    <p class="klein mitte">Restaurants & Öffnungszeiten sind Vorschläge: Vor dem Hingehen am besten kurz in Google Maps prüfen.</p>`;
+
+  $('#orte-naehe').addEventListener('click', async () => {
+    try { await standortHolen(); zeigen(); meldung('Sortiert nach Entfernung'); } catch (err) { meldung(err.message); }
+  });
+}
+
+function ortKarte(o, fav) {
+  const k = KATEGORIEN[o.kat];
+  const weit = position ? `<span class="entfernung">📍 ${entfernungText(distanz(position, o))} · ca. ${gehzeit(distanz(position, o))}</span>` : '';
+  return `
+    <article class="ort">
+      <div class="ort__kopf">
+        <span class="ort__emoji" style="--farbe:${k.farbe}" aria-hidden="true">${k.emoji}</span>
+        <div class="ort__titel">
+          <h3>${h(o.name)}</h3>
+          <p class="klein">${h(k.name)}${o.preis ? ` · ${h(o.preis)}` : ''}${o.dauer ? ` · ${h(o.dauer)}` : ''}</p>
+          ${weit}
+        </div>
+        <button class="herz" type="button" data-fav="${o.id}" aria-pressed="${fav}" aria-label="${fav ? 'Nicht mehr merken' : 'Merken'}">${fav ? '❤️' : '♡'}</button>
+      </div>
+      <p>${h(o.text)}</p>
+      ${o.tipp ? `<p class="tipp">💡 ${h(o.tipp)}</p>` : ''}
+      <div class="knopf-reihe">
+        <a class="knopf knopf--hell" href="#karte/${o.id}">🗺️ Karte</a>
+        <a class="knopf knopf--hell" href="${mapsWeg(o)}" target="_blank" rel="noopener">🧭 Weg</a>
+        <a class="knopf knopf--hell" href="${mapsSuche(o)}" target="_blank" rel="noopener">⭐ Bewertungen</a>
+        ${o.link ? `<a class="knopf knopf--hell" href="${h(o.link)}" target="_blank" rel="noopener">🎟️ Webseite</a>` : ''}
+      </div>
+    </article>`;
+}
+
+inhalt.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fav]');
+  if (!b) return;
+  const set = new Set(speicher.lesen('favoriten', []));
+  const id = b.dataset.fav;
+  if (set.has(id)) set.delete(id); else { set.add(id); meldung('Gemerkt ❤️'); }
+  speicher.schreiben('favoriten', [...set]);
+  const scroll = window.scrollY;
+  zeigen();
+  window.scrollTo(0, scroll);
+});
+
+/* ================================================================
+   Seite: KOFFER (Packliste)
+   ================================================================ */
+function kofferListe() {
+  const eigene = speicher.lesen('eigeneSachen', []);
+  const gruppen = PACKLISTE.map((g) => ({ ...g, sachen: g.sachen.map((s) => ({ name: s, id: `${g.gruppe}:${s}` })) }));
+  if (eigene.length) {
+    gruppen.push({ gruppe: 'Meine Sachen', emoji: '⭐', eigene: true, sachen: eigene.map((s) => ({ name: s, id: `eigen:${s}` })) });
+  }
+  return gruppen;
+}
+function kofferStand() {
+  const gepackt = new Set(speicher.lesen('gepackt', []));
+  const alle = kofferListe().flatMap((g) => g.sachen);
+  return { gesamt: alle.length, erledigt: alle.filter((s) => gepackt.has(s.id)).length };
+}
+
+function seiteKoffer() {
+  const gepackt = new Set(speicher.lesen('gepackt', []));
+  const stand = kofferStand();
+  const fertig = stand.gesamt > 0 && stand.erledigt === stand.gesamt;
+
+  inhalt.innerHTML = `
+    <div class="karte-box">
+      <p><strong>${stand.erledigt} von ${stand.gesamt} Sachen eingepackt</strong>${fertig ? ' 🎉' : ''}</p>
+      <span class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${stand.gesamt}" aria-valuenow="${stand.erledigt}">
+        <span style="width:${stand.gesamt ? (stand.erledigt / stand.gesamt) * 100 : 0}%"></span></span>
+      ${fertig ? '<p class="klein">Alles drin! Jetzt nur noch den Koffer schließen. 😊</p>' : ''}
+    </div>
+
+    <form class="eingabe" id="koffer-form" autocomplete="off">
+      <label class="visually-hidden" for="koffer-neu">Eigene Sache hinzufügen</label>
+      <input id="koffer-neu" type="text" maxlength="60" placeholder="Etwas ergänzen, z. B. Lesebrille" enterkeyhint="done">
+      <button class="knopf knopf--voll" type="submit">＋</button>
+    </form>
+
+    ${kofferListe().map((g) => `
+      <section class="pack-gruppe">
+        <h2 class="abschnitt">${g.emoji} ${h(g.gruppe)}</h2>
+        <ul class="pack-liste">
+          ${g.sachen.map((s) => `
+            <li>
+              <label class="pack ${gepackt.has(s.id) ? 'pack--drin' : ''}">
+                <input type="checkbox" data-pack="${h(s.id)}" ${gepackt.has(s.id) ? 'checked' : ''}>
+                <span class="pack__haken" aria-hidden="true"></span>
+                <span class="pack__name">${h(s.name)}</span>
+              </label>
+              ${g.eigene ? `<button class="weg-knopf" type="button" data-entfernen="${h(s.name)}" aria-label="${h(s.name)} entfernen">✕</button>` : ''}
+            </li>`).join('')}
+        </ul>
+      </section>`).join('')}
+
+    <div class="knopf-reihe knopf-reihe--mitte">
+      <button class="knopf knopf--hell" type="button" id="koffer-teilen">💬 Fehlendes teilen</button>
+      <button class="knopf knopf--hell" type="button" id="koffer-reset">↺ Alles auspacken</button>
+    </div>`;
+
+  inhalt.querySelectorAll('[data-pack]').forEach((cb) => cb.addEventListener('change', () => {
+    const set = new Set(speicher.lesen('gepackt', []));
+    if (cb.checked) set.add(cb.dataset.pack); else set.delete(cb.dataset.pack);
+    speicher.schreiben('gepackt', [...set]);
+    const scroll = window.scrollY; zeigen(); window.scrollTo(0, scroll);
+  }));
+  inhalt.querySelectorAll('[data-entfernen]').forEach((b) => b.addEventListener('click', () => {
+    speicher.schreiben('eigeneSachen', speicher.lesen('eigeneSachen', []).filter((s) => s !== b.dataset.entfernen));
+    zeigen();
+  }));
+  $('#koffer-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#koffer-neu').value.trim();
+    if (!name) return;
+    const eigene = speicher.lesen('eigeneSachen', []);
+    if (!eigene.includes(name)) eigene.push(name);
+    speicher.schreiben('eigeneSachen', eigene);
+    meldung(`„${name}“ steht jetzt auf der Liste`);
+    zeigen();
+  });
+  $('#koffer-reset').addEventListener('click', () => {
+    const vorher = speicher.lesen('gepackt', []);
+    speicher.schreiben('gepackt', []);
+    zeigen();
+    rueckgaengig('Alle Haken entfernt.', () => { speicher.schreiben('gepackt', vorher); zeigen(); });
+  });
+  $('#koffer-teilen').addEventListener('click', () => {
+    const fehlt = kofferListe().flatMap((g) => g.sachen).filter((s) => !new Set(speicher.lesen('gepackt', [])).has(s.id));
+    const text = fehlt.length
+      ? `🧳 Für Rom fehlt noch:\n${fehlt.map((s) => `• ${s.name}`).join('\n')}`
+      : '🧳 Koffer für Rom ist fertig gepackt! 🎉';
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+}
+
+/** Meldung mit "Rückgängig"-Knopf. */
+function rueckgaengig(text, aktion) {
+  const el = $('#meldung');
+  el.innerHTML = `${h(text)} <button type="button" class="meldung__knopf">Rückgängig</button>`;
+  el.hidden = false;
+  el.querySelector('button').addEventListener('click', () => { el.hidden = true; aktion(); }, { once: true });
+  clearTimeout(meldung.t);
+  meldung.t = setTimeout(() => { el.hidden = true; }, 6000);
+}
+
+/* ================================================================
+   Seite: ITALIENISCH
+   ================================================================ */
+function sprechen(text) {
+  if (!('speechSynthesis' in window)) { meldung('Vorlesen geht auf diesem Gerät leider nicht.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  u.rate = 0.8;
+  const stimme = speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith('it'));
+  if (stimme) u.voice = stimme;
+  speechSynthesis.speak(u);
+}
+
+function seiteSprache() {
+  inhalt.innerHTML = `
+    <p class="klein">Tippen Sie auf 🔊, dann liest das Handy den Satz auf Italienisch vor. Man kann es auch einfach dem Kellner zeigen!</p>
+    ${SPRACHE.map((g) => `
+      <h2 class="abschnitt">${h(g.gruppe)}</h2>
+      ${g.saetze.map((s) => `
+        <div class="satz">
+          <div class="satz__text">
+            <p class="satz__it" lang="it">${h(s.it)}</p>
+            <p class="satz__aus">„${h(s.aus)}“</p>
+            <p class="satz__de">${h(s.de)}</p>
+          </div>
+          <button class="vorlesen" type="button" data-sprich="${h(s.it)}" aria-label="Vorlesen: ${h(s.it)}">🔊</button>
+        </div>`).join('')}`).join('')}`;
+  inhalt.querySelectorAll('[data-sprich]').forEach((b) => b.addEventListener('click', () => sprechen(b.dataset.sprich)));
+}
+
+/* ================================================================
+   Seite: GUT ZU WISSEN
+   ================================================================ */
+function seiteWissen() {
+  inhalt.innerHTML = WISSEN.map((w) => `
+    <div class="karte-box">
+      <h3 class="box-titel">${w.emoji} ${h(w.titel)}</h3>
+      <p>${h(w.text)}</p>
+    </div>`).join('');
+}
+
+/* ================================================================
+   Seite: HILFE & NOTFALL
+   ================================================================ */
+function seiteHilfe() {
+  const hotel = REISE.hotel;
+  inhalt.innerHTML = `
+    <div class="karte-box karte-box--taxi">
+      <h2 class="box-titel">🚕 Taxi-Karte</h2>
+      <p class="klein">Dem Taxifahrer einfach diesen Bildschirm zeigen:</p>
+      <p class="taxi-satz" lang="it">Mi porti a questo indirizzo, per favore:</p>
+      ${hatHotel()
+        ? `<p class="taxi-adresse">${h(hotel.name)}<br>${h(hotel.adresse)}</p>`
+        : '<p class="taxi-adresse">(Hotel-Adresse wird noch eingetragen)</p>'}
+    </div>
+    ${hotelOrt() ? `<a class="knopf knopf--voll knopf--voll-breit" href="${mapsWeg(hotelOrt())}" target="_blank" rel="noopener">🧭 Ich habe mich verlaufen: Weg zum Hotel</a>` : ''}
+
+    <h2 class="abschnitt">Wichtige Nummern</h2>
+    ${NOTFALL.map((n) => `
+      <a class="nummer" href="tel:${h(n.tel.replace(/\s/g, ''))}">
+        <span><strong>${h(n.name)}</strong>${n.info ? `<br><span class="klein">${h(n.info)}</span>` : ''}</span>
+        <span class="nummer__tel">📞 ${h(n.tel)}</span>
+      </a>`).join('')}
+    ${hotel.telefon ? `<a class="nummer" href="tel:${h(hotel.telefon.replace(/\s/g, ''))}"><span><strong>Hotel</strong></span><span class="nummer__tel">📞 ${h(hotel.telefon)}</span></a>` : ''}
+
+    ${REISE.kontakte.length ? `<h2 class="abschnitt">Familie</h2>
+      ${REISE.kontakte.map((k) => `<a class="nummer" href="tel:${h(k.tel.replace(/\s/g, ''))}"><span><strong>${h(k.name)}</strong></span><span class="nummer__tel">📞 Anrufen</span></a>`).join('')}` : ''}
+
+    <div class="karte-box karte-box--hinweis">
+      <p><strong>Karte verloren?</strong> Sofort über 116 116 sperren lassen (aus dem Ausland: +49 116 116).</p>
+      <p><strong>Ausweis verloren?</strong> Bei der Polizei melden, dann zur Deutschen Botschaft für einen Ersatz-Ausweis.</p>
+    </div>`;
+}
+
+/* ================================================================
+   Seite: TAGEBUCH
+   ================================================================ */
+function seiteTagebuch() {
+  const buch = speicher.lesen('tagebuch', {});
+  inhalt.innerHTML = `
+    <p class="klein">Was war heute am schönsten? Alles wird automatisch auf diesem Handy gespeichert.</p>
+    ${TAGE.map((t, i) => `
+      <section class="karte-box">
+        <h2 class="box-titel">${h(tagName(i, true))} · ${h(t.titel)}</h2>
+        <div class="sterne" role="group" aria-label="Wie schön war der Tag?">
+          ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="stern ${(buch[i]?.sterne || 0) >= n ? 'stern--an' : ''}"
+            data-tag="${i}" data-sterne="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('')}
+        </div>
+        <label class="visually-hidden" for="buch-${i}">Notizen ${h(tagName(i))}</label>
+        <textarea id="buch-${i}" class="notiz" data-tag="${i}" rows="5"
+          placeholder="Heute haben wir …">${h(buch[i]?.text || '')}</textarea>
+      </section>`).join('')}
+    <button class="knopf knopf--hell knopf--voll-breit" type="button" id="buch-teilen">💬 Tagebuch teilen</button>`;
+
+  const speichern = (i, teil) => {
+    const b = speicher.lesen('tagebuch', {});
+    b[i] = { ...(b[i] || {}), ...teil };
+    speicher.schreiben('tagebuch', b);
+  };
+  inhalt.querySelectorAll('.notiz').forEach((ta) => ta.addEventListener('input', () => speichern(ta.dataset.tag, { text: ta.value })));
+  inhalt.querySelectorAll('.stern').forEach((s) => s.addEventListener('click', () => {
+    speichern(s.dataset.tag, { sterne: Number(s.dataset.sterne) });
+    const scroll = window.scrollY; zeigen(); window.scrollTo(0, scroll);
+  }));
+  $('#buch-teilen').addEventListener('click', () => {
+    const b = speicher.lesen('tagebuch', {});
+    const text = TAGE.map((t, i) => b[i]?.text
+      ? `${tagName(i, true)} ${'★'.repeat(b[i].sterne || 0)}\n${b[i].text}` : '').filter(Boolean).join('\n\n');
+    if (!text) { meldung('Noch nichts geschrieben.'); return; }
+    const voll = `📔 Rom-Tagebuch\n\n${text}`;
+    if (navigator.share) navigator.share({ text: voll }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(voll)}`, '_blank', 'noopener');
+  });
+}
+
+/* ================================================================
+   Seite: EINSTELLUNGEN
+   ================================================================ */
+function seiteEinstellungen() {
+  const aktiv = speicher.lesen('schrift', 'gross');
+  inhalt.innerHTML = `
+    <section class="karte-box">
+      <h2 class="box-titel">🔠 Schriftgröße</h2>
+      <div class="knopf-reihe">
+        ${SCHRIFTEN.map((s) => `<button type="button" class="knopf ${s.id === aktiv ? 'knopf--voll' : 'knopf--hell'}"
+          data-schrift="${s.id}" aria-pressed="${s.id === aktiv}">${h(s.name)}</button>`).join('')}
+      </div>
+    </section>
+    <section class="karte-box">
+      <h2 class="box-titel">📲 Als App auf den Startbildschirm</h2>
+      <p><strong>iPhone:</strong> In Safari unten auf <em>Teilen</em> (Quadrat mit Pfeil) tippen, dann <em>Zum Home-Bildschirm</em>.</p>
+      <p><strong>Android:</strong> In Chrome oben rechts auf die drei Punkte, dann <em>Zum Startbildschirm hinzufügen</em>.</p>
+      <p class="klein">Danach funktioniert die App auch ohne Internet (außer Karte und Wetter).</p>
+    </section>
+    <section class="karte-box">
+      <h2 class="box-titel">🧹 Zurücksetzen</h2>
+      <div class="knopf-reihe">
+        <button type="button" class="knopf knopf--hell" id="reset-plan">Haken im Plan entfernen</button>
+        <button type="button" class="knopf knopf--gefahr" id="reset-alles">Alles löschen</button>
+      </div>
+    </section>
+    <p class="fuss">Version ${APP_VERSION}</p>`;
+
+  inhalt.querySelectorAll('[data-schrift]').forEach((b) => b.addEventListener('click', () => {
+    speicher.schreiben('schrift', b.dataset.schrift);
+    schriftAnwenden(); zeigen();
+  }));
+  $('#reset-plan').addEventListener('click', () => {
+    const vorher = speicher.lesen('erledigt', []);
+    speicher.schreiben('erledigt', []);
+    rueckgaengig('Plan-Haken entfernt.', () => speicher.schreiben('erledigt', vorher));
+  });
+  $('#reset-alles').addEventListener('click', () => {
+    const btn = $('#reset-alles');
+    if (btn.dataset.sicher !== '1') {
+      btn.dataset.sicher = '1';
+      btn.textContent = 'Wirklich alles löschen? Nochmal tippen';
+      return;
+    }
+    speicher.loeschenAlles();
+    schriftAnwenden();
+    meldung('Alles gelöscht.');
+    location.hash = '#heute';
+  });
+}
+
+/* ================================================================
+   Router
+   ================================================================ */
+const SEITEN = {
+  heute: seiteHeute, plan: seitePlan, karte: seiteKarte, orte: seiteOrte, koffer: seiteKoffer,
+  sprache: seiteSprache, wissen: seiteWissen, hilfe: seiteHilfe, tagebuch: seiteTagebuch,
+  einstellungen: seiteEinstellungen, muenze: seiteMuenze
+};
+// Unterseiten, die im Menü zu "Heute" gehören
+const MENUE_ZUORDNUNG = { sprache: 'heute', wissen: 'heute', hilfe: 'heute', tagebuch: 'heute', einstellungen: 'heute', muenze: 'heute' };
+
+let letzteSeite = null;
+function zeigen() {
+  const [roh, param] = location.hash.replace(/^#/, '').split('/');
+  const seite = SEITEN[roh] ? roh : 'heute';
+  const istKarte = seite === 'karte';
+
+  $('#karte-seite').hidden = !istKarte;
+  inhalt.hidden = istKarte;
+  document.body.classList.toggle('auf-karte', istKarte);
+
+  const menue = MENUE_ZUORDNUNG[seite] || seite;
+  document.querySelectorAll('.leiste__punkt').forEach((a) => {
+    const aktiv = a.dataset.seite === menue;
+    a.classList.toggle('leiste__punkt--aktiv', aktiv);
+    if (aktiv) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+
+  kopfAktualisieren(seite);
+  SEITEN[seite](param ? decodeURIComponent(param) : undefined);
+
+  if (letzteSeite !== `${seite}/${param}` && letzteSeite?.split('/')[0] !== seite) window.scrollTo(0, 0);
+  letzteSeite = `${seite}/${param}`;
+}
+
+window.addEventListener('hashchange', zeigen);
+// Kopfzeile (Begrüßung) und "Als Nächstes" alle paar Minuten auffrischen
+setInterval(() => { if (!location.hash || location.hash === '#heute') zeigen(); }, 5 * 60 * 1000);
+
+schriftAnwenden();
+zeigen();
+window.__appStarted = true;
+
+/* ---------- Service Worker (Offline & "App" auf dem Startbildschirm) ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[SW]', err));
+  });
+}

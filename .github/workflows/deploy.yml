@@ -1,0 +1,56 @@
+# Veröffentlicht die App bei jedem Push auf main über GitHub Pages.
+#
+# Einmalig einrichten: GitHub → Settings → Pages → Source: "GitHub Actions"
+name: Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Webseite zusammenstellen
+        run: |
+          mkdir -p _site
+          cp -r index.html style.css app.js sw.js manifest.json .nojekyll icons daten _site/
+          # Sicherheitsnetz: Ist etwas kaputt, bricht es hier ab und die alte Version bleibt online.
+          node scripts/pruefen.mjs _site
+
+      - name: Pages konfigurieren
+        uses: actions/configure-pages@v5
+
+      - name: Hochladen
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
